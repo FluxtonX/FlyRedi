@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
 import '../widgets/traveller_bottom_nav.dart';
-import 'email_preview_screen.dart';
 import 'send_complaint_screen.dart';
 
 class AddAuthoritiesScreen extends StatefulWidget {
@@ -26,12 +24,12 @@ class _AddAuthoritiesScreenState extends State<AddAuthoritiesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
+          icon: Icon(Icons.arrow_back,
+              color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Column(
@@ -45,11 +43,12 @@ class _AddAuthoritiesScreenState extends State<AddAuthoritiesScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 2),
+            const SizedBox(height: 2),
             Text(
               'Include regulatory bodies for better response likelihood',
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                color:
+                    Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
                 fontSize: 12,
                 fontWeight: FontWeight.normal,
               ),
@@ -59,13 +58,13 @@ class _AddAuthoritiesScreenState extends State<AddAuthoritiesScreen> {
         titleSpacing: 0,
       ),
       body: Padding(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Switch Card (Include Regulatory Authorities)
             Container(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(24),
@@ -77,18 +76,18 @@ class _AddAuthoritiesScreenState extends State<AddAuthoritiesScreen> {
                 children: [
                   // Shield Icon inside circular box
                   Container(
-                    padding: EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Color(0xFFFFC229).withOpacity(0.1),
+                      color: const Color(0xFFFFC229).withOpacity(0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
+                    child: const Icon(
                       Icons.shield_outlined,
                       color: Color(0xFFFFC229),
                       size: 20,
                     ),
                   ),
-                  SizedBox(width: 16),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,11 +100,14 @@ class _AddAuthoritiesScreenState extends State<AddAuthoritiesScreen> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
                           'CC authorities on your complaint email',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withOpacity(0.4),
                             fontSize: 12,
                           ),
                         ),
@@ -116,9 +118,15 @@ class _AddAuthoritiesScreenState extends State<AddAuthoritiesScreen> {
                   Switch(
                     value: _includeAuthorities,
                     activeColor: const Color(0xFFFFC229),
-                    activeTrackColor: Color(0xFFFFC229).withOpacity(0.3),
-                    inactiveThumbColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
-                    inactiveTrackColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.12),
+                    activeTrackColor: const Color(0xFFFFC229).withOpacity(0.3),
+                    inactiveThumbColor: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.54),
+                    inactiveTrackColor: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.12),
                     onChanged: (bool value) {
                       setState(() {
                         _includeAuthorities = value;
@@ -129,32 +137,36 @@ class _AddAuthoritiesScreenState extends State<AddAuthoritiesScreen> {
               ),
             ),
 
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
 
             // Info Card
             Container(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: Color(0xFF3B82F6).withOpacity(0.15), // Blue outline tint
+                  color: const Color(0xFF3B82F6)
+                      .withOpacity(0.15), // Blue outline tint
                 ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.info_outline,
                     color: Color(0xFF3B82F6),
                     size: 20,
                   ),
-                  SizedBox(width: 14),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Text(
                       'Adding authorities may improve response likelihood. They will be CC\'d on your email, making the airline aware of regulatory oversight.',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.7),
                         fontSize: 13,
                         height: 1.45,
                       ),
@@ -182,12 +194,12 @@ class _AddAuthoritiesScreenState extends State<AddAuthoritiesScreen> {
               },
               child: Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 18),
+                padding: const EdgeInsets.symmetric(vertical: 18),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFC229), // Yellow
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Row(
+                child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(

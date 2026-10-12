@@ -10,11 +10,11 @@ class DisruptionDetailsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final flightCode = alert != null && alert!.flightCode.isNotEmpty
         ? alert!.flightCode
-        : 'W3 205';
+        : 'Flight unavailable';
     final airline = alert != null && alert!.airline.isNotEmpty
         ? alert!.airline
-        : 'Air Peace';
-    
+        : 'Airline unavailable';
+
     // Status text mapping
     String status = 'CANCELLED';
     if (alert != null) {
@@ -28,8 +28,10 @@ class DisruptionDetailsCard extends StatelessWidget {
     }
 
     // Extract route
-    String route = 'Lagos (LOS) → Abuja (ABV)';
-    if (alert != null && alert!.message.contains('(') && alert!.message.contains(')')) {
+    String route = 'Route unavailable';
+    if (alert != null &&
+        alert!.message.contains('(') &&
+        alert!.message.contains(')')) {
       final startIndex = alert!.message.indexOf('(');
       final endIndex = alert!.message.indexOf(')');
       if (endIndex > startIndex) {
@@ -45,25 +47,35 @@ class DisruptionDetailsCard extends StatelessWidget {
     }
 
     // Format date & time
-    String dateStr = 'April 27, 2026';
-    String timeStr = '14:00 WAT';
-    if (alert != null && alert!.createdAt.isNotEmpty) {
+    String dateStr = 'Flight date unavailable';
+    String timeStr = 'Departure time unavailable';
+    if (alert != null && (alert!.flightDate ?? '').isNotEmpty) {
       try {
-        final dt = DateTime.parse(alert!.createdAt).toLocal();
+        final dt = DateTime.parse(alert!.flightDate!);
         final months = [
-          'January', 'February', 'March', 'April', 'May', 'June',
-          'July', 'August', 'September', 'October', 'November', 'December'
+          'January',
+          'February',
+          'March',
+          'April',
+          'May',
+          'June',
+          'July',
+          'August',
+          'September',
+          'October',
+          'November',
+          'December'
         ];
         dateStr = '${months[dt.month - 1]} ${dt.day}, ${dt.year}';
-        final hour = dt.hour.toString().padLeft(2, '0');
-        final minute = dt.minute.toString().padLeft(2, '0');
-        timeStr = '$hour:$minute WAT';
       } catch (_) {}
     }
 
+    timeStr = alert?.scheduledDeparture ?? 'Departure time unavailable';
+
     // Status color mapping
     final isDelay = status == 'DELAYED';
-    final statusColor = isDelay ? const Color(0xFFFFC229) : const Color(0xFFE11D48);
+    final statusColor =
+        isDelay ? const Color(0xFFFFC229) : const Color(0xFFE11D48);
 
     return Container(
       padding: EdgeInsets.all(24),
@@ -87,7 +99,9 @@ class DisruptionDetailsCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  isDelay ? Icons.access_time_filled : Icons.warning_amber_rounded,
+                  isDelay
+                      ? Icons.access_time_filled
+                      : Icons.warning_amber_rounded,
                   color: statusColor,
                   size: 20,
                 ),
@@ -113,7 +127,8 @@ class DisruptionDetailsCard extends StatelessWidget {
                         ),
                         SizedBox(width: 10),
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: statusColor.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(6),
@@ -137,7 +152,10 @@ class DisruptionDetailsCard extends StatelessWidget {
                     Text(
                       airline,
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.5),
                         fontSize: 14,
                       ),
                     ),
@@ -146,13 +164,16 @@ class DisruptionDetailsCard extends StatelessWidget {
               ),
             ],
           ),
-          
+
           SizedBox(height: 24),
-          Divider(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.05), height: 1),
+          Divider(
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.05),
+              height: 1),
           SizedBox(height: 24),
 
           // Row 2: Route details
-          _buildDetailRow(context, 
+          _buildDetailRow(
+            context,
             icon: Icons.flight_takeoff,
             label: 'Route',
             value: route,
@@ -160,7 +181,8 @@ class DisruptionDetailsCard extends StatelessWidget {
           SizedBox(height: 20),
 
           // Row 3: Date
-          _buildDetailRow(context, 
+          _buildDetailRow(
+            context,
             icon: Icons.calendar_today_outlined,
             label: 'Date',
             value: dateStr,
@@ -168,7 +190,8 @@ class DisruptionDetailsCard extends StatelessWidget {
           SizedBox(height: 20),
 
           // Row 4: Scheduled time
-          _buildDetailRow(context, 
+          _buildDetailRow(
+            context,
             icon: Icons.access_time,
             label: 'Scheduled Time',
             value: timeStr,
@@ -178,7 +201,8 @@ class DisruptionDetailsCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailRow(BuildContext context, {
+  Widget _buildDetailRow(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required String value,
@@ -206,7 +230,8 @@ class DisruptionDetailsCard extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
                   fontSize: 12,
                 ),
               ),

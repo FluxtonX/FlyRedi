@@ -83,6 +83,9 @@ class TripModel {
   final String? lastTrackedAt;
   final String? shareToken;
   final bool isShared;
+  final String? riskLevel;
+  final int delayMinutes;
+  final bool resolutionDismissed;
 
   TripModel({
     required this.id,
@@ -101,6 +104,9 @@ class TripModel {
     this.lastTrackedAt,
     this.shareToken,
     required this.isShared,
+    this.riskLevel,
+    this.delayMinutes = 0,
+    this.resolutionDismissed = false,
   });
 
   factory TripModel.fromJson(Map<String, dynamic> json) {
@@ -127,6 +133,19 @@ class TripModel {
       lastTrackedAt: json['lastTrackedAt'],
       shareToken: json['shareToken'],
       isShared: json['isShared'] ?? false,
+      riskLevel: json['riskLevel'],
+      delayMinutes: (json['delayMinutes'] as num?)?.toInt() ?? 0,
+      resolutionDismissed: json['resolutionDismissed'] == true,
     );
   }
+
+  bool get isFinished {
+    final statusLower = status.toLowerCase();
+    return statusLower == 'landed' ||
+        statusLower == 'completed' ||
+        statusLower == 'cancelled' ||
+        statusLower == 'canceled';
+  }
+
+  bool get isActiveMonitored => trackingEnabled && !isFinished;
 }

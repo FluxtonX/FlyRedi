@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
 import '../widgets/traveller_bottom_nav.dart';
-import 'complaint_ready_screen.dart';
+import '../utils/airline_name_resolver.dart';
+import 'email_preview_screen.dart';
 import 'claim_status_screen.dart';
 
 class FlightDetailsScreen extends StatefulWidget {
@@ -563,7 +563,8 @@ class _FlightDetailsScreenState extends State<FlightDetailsScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  'Dear United Airlines,\n\nI am writing to claim compensation for flight UA 2847 on May 15, 2026, which was delayed by 2 hours and 30 minutes due to air traffic congestion...',
+                  // Bug 6 fix: dynamic airline name from flight code prefix
+                  'Dear ${_selectedFlightIndex == 0 ? AirlineNameResolver.resolve("UA 2847", "") : AirlineNameResolver.resolve("BA 112", "British Airways")} Customer Service,\n\nI am writing to formally request compensation for flight ${_selectedFlightIndex == 0 ? "UA 2847" : "BA 112"} on May 15, 2026, which was delayed by 2 hours and 30 minutes...',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                     fontSize: 12,
@@ -572,13 +573,35 @@ class _FlightDetailsScreenState extends State<FlightDetailsScreen> {
                 ),
               ),
               SizedBox(height: 14),
-              Center(
-                child: Text(
-                  'Click to view full letter',
-                  style: TextStyle(
-                    color: Color(0xFFFFC229),
-                    fontSize: 10,
-                    fontStyle: FontStyle.italic,
+              // Bug 7 fix: tappable — navigates to EmailPreviewScreen
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const EmailPreviewScreen(),
+                    ),
+                  );
+                },
+                child: Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Click to view full letter',
+                        style: TextStyle(
+                          color: Color(0xFFFFC229),
+                          fontSize: 10,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Icon(
+                        Icons.open_in_new,
+                        color: Color(0xFFFFC229),
+                        size: 11,
+                      ),
+                    ],
                   ),
                 ),
               ),

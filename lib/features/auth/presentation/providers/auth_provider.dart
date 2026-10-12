@@ -23,37 +23,79 @@ class AuthProvider extends ChangeNotifier {
     required AuthLocalDataSource localDataSource,
   })  : _remoteDataSource = remoteDataSource,
         _localDataSource = localDataSource {
-    _autoLogin();
+    _initAuth();
   }
 
   AuthState _state = AuthState.idle;
   UserProfile? _user;
   String? _errorMessage;
   bool _isEndingExpiredSession = false;
+  bool _isInitialized = false;
 
   AuthState get state => _state;
   UserProfile? get user => _user;
   String? get errorMessage => _errorMessage;
   bool get isAuthenticated => _user != null;
   bool get isLoading => _state == AuthState.loading;
+  bool get isInitialized => _isInitialized;
 
-  // ── Auto Login ──────────────────────────────────────────────────────────────
+  // ── Auto Login & Auth Initialization ─────────────────────────────────────
 
-  void _autoLogin() {
+  Future<void> _initAuth() async {
     try {
-      if (_localDataSource.isLoggedIn()) {
+      final fbUser = FirebaseAuth.instance.currentUser;
+      if (fbUser != null) {
+        // 1. Load cached user profile for instant responsiveness
         final cached = _localDataSource.getUser();
-        if (cached != null) {
+        if (cached != null && cached.id == fbUser.uid) {
           _user = cached;
           AppLogger.auth('Auto-login: loaded cached profile uid=${cached.id}');
-          // Silently refresh from Firestore in background
-          _refreshProfile();
-          _remoteDataSource.setupFirebaseMessaging();
           notifyListeners();
         }
+
+        // 2. Refresh profile from Firestore to ensure valid session
+        try {
+          final profile = await _remoteDataSource.getProfile();
+          _user = profile;
+          await _localDataSource.saveUser(profile);
+          AppLogger.auth('Auto-login: profile synced from Firebase uid=${profile.id}');
+        } catch (e) {
+          AppLogger.error('AuthProvider._initAuth profile sync error', e);
+          if (_user == null) {
+            _user = UserProfile(
+              id: fbUser.uid,
+              firebaseId: fbUser.uid,
+              email: fbUser.email ?? '',
+              displayName: fbUser.displayName ??
+                  (fbUser.email?.isNotEmpty == true
+                      ? fbUser.email!.split('@').first
+                      : 'User'),
+              phoneNumber: fbUser.phoneNumber ?? '',
+              photoURL: fbUser.photoURL ?? '',
+              role: 'Traveller',
+              plan: 'Free',
+              notificationsEnabled: true,
+              onboardingCompleted: true,
+              settings: {},
+              alertPreferences: {},
+            );
+            await _localDataSource.saveUser(_user!);
+          }
+        }
+
+        _remoteDataSource.setupFirebaseMessaging();
+      } else {
+        // Firebase Auth user is null -> clear stale local cache
+        if (_localDataSource.isLoggedIn()) {
+          await _localDataSource.clearSession();
+        }
+        _user = null;
       }
     } catch (e) {
-      AppLogger.error('AuthProvider._autoLogin', e);
+      AppLogger.error('AuthProvider._initAuth', e);
+    } finally {
+      _isInitialized = true;
+      notifyListeners();
     }
   }
 

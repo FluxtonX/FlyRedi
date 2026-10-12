@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../presentation/providers/trips_provider.dart';
 import '../data/datasources/flight_remote_datasource.dart';
-import '../screens/flight_detail_screen.dart';
+import '../screens/sentinel_monitor_screen.dart';
 import '../models/trip_model.dart';
 
 class FlightMonitorCard extends StatefulWidget {
@@ -19,7 +21,8 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
   bool _isPolling = false;
   DateTime? _lastChecked;
   Timer? _pollTimer;
-  Timer? _labelTimer; // ticks every minute to refresh "X min ago" without a new API call
+  Timer?
+      _labelTimer; // ticks every minute to refresh "X min ago" without a new API call
   String? _pollError;
 
   // ── Helpers ───────────────────────────────────────────────────────────────
@@ -48,6 +51,7 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
       case 'landed_estimated':
         return 'Landed (Est.)';
       case 'cancelled':
+      case 'canceled':
         return 'Cancelled';
       case 'delayed':
         return 'Delayed';
@@ -71,6 +75,7 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
       case 'landed_estimated':
         return (Icons.flight_land, const Color(0xFF6366F1)); // indigo
       case 'cancelled':
+      case 'canceled':
         return (Icons.cancel_outlined, const Color(0xFFEF4444)); // red
       case 'delayed':
         return (Icons.access_time, const Color(0xFFFFC229)); // yellow
@@ -100,9 +105,14 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
   void didUpdateWidget(FlightMonitorCard old) {
     super.didUpdateWidget(old);
     // If the parent pushes a new trip (e.g. after pull-to-refresh) re-poll immediately.
-    if (old.activeTrip?.flightNumber != widget.activeTrip?.flightNumber ||
+    if (old.activeTrip?.id != widget.activeTrip?.id ||
+        old.activeTrip?.origin != widget.activeTrip?.origin ||
+        old.activeTrip?.destination != widget.activeTrip?.destination ||
+        old.activeTrip?.flightNumber != widget.activeTrip?.flightNumber ||
         old.activeTrip?.departureDate != widget.activeTrip?.departureDate) {
       _pollTimer?.cancel();
+      _statusData = null;
+      _lastChecked = null;
       _poll();
       _pollTimer = Timer.periodic(const Duration(minutes: 5), (_) => _poll());
     }
@@ -128,7 +138,8 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
 
     // Normalise date to YYYY-MM-DD — the backend rejects anything else with 400
     final dateParam = _toYMD(trip.departureDate);
-    debugPrint('[FlightMonitorCard] Polling ${trip.flightNumber} date=$dateParam');
+    debugPrint(
+        '[FlightMonitorCard] Polling ${trip.flightNumber} date=$dateParam');
 
     try {
       final result = await FlightRemoteDatasource.fetchFlightStatus(
@@ -137,13 +148,26 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
         expectedOrigin: trip.origin,
         expectedDestination: trip.destination,
       );
-      debugPrint('[FlightMonitorCard] API status=${result.status} delay=${result.delayMinutes}');
-      if (mounted) {
+      debugPrint(
+          '[FlightMonitorCard] API status=${result.status} delay=${result.delayMinutes}');
+      if (mounted && widget.activeTrip?.id == trip.id) {
         setState(() {
           _statusData = result;
           _lastChecked = DateTime.now();
           _isPolling = false;
         });
+
+        if (result.status != trip.status ||
+            result.delayMinutes != trip.delayMinutes) {
+          context.read<TripsProvider>().updateTripStatus(trip.id, result.status,
+              delayMinutes: result.delayMinutes);
+        }
+
+        // Optimization: If flight has landed or been cancelled, stop periodic polling to save API calls
+        if (result.isLanded || result.isCancelled) {
+          _pollTimer?.cancel();
+          _pollTimer = null;
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -175,7 +199,7 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
 
     // Use live status if we have it, else fall back to what the trip has stored
     final rawStatus = _statusData?.status ?? trip.status;
-    final statusLabel = _mapStatus(rawStatus);
+    final statusLabel = _statusData?.statusLabel ?? _mapStatus(rawStatus);
     final (statusIcon, statusColor) = _statusStyle(rawStatus);
 
     // Delay info from live data takes priority
@@ -187,7 +211,9 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => FlightDetailScreen(trip: trip)),
+          MaterialPageRoute(
+            builder: (context) => SentinelMonitorScreen(initialTrip: trip),
+          ),
         );
       },
       child: Container(
@@ -212,13 +238,18 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.38),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.38),
                           fontSize: 13,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        trip.flightNumber.isEmpty ? 'Flight' : trip.flightNumber,
+                        trip.flightNumber.isEmpty
+                            ? 'Flight'
+                            : trip.flightNumber,
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 22,
@@ -230,7 +261,8 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
                 ),
                 // Live status badge
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     color: statusColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(30),
@@ -279,7 +311,8 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
                   ),
                   Transform.rotate(
                     angle: -0.8,
-                    child: const Icon(Icons.flight, color: Color(0xFFFFC229), size: 30),
+                    child: const Icon(Icons.flight,
+                        color: Color(0xFFFFC229), size: 30),
                   ),
                   _AirportCol(
                     code: trip.destination.isEmpty ? 'N/A' : trip.destination,
@@ -303,7 +336,10 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
                     Text(
                       'Delay Probability',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.54),
                         fontSize: 13,
                       ),
                     ),
@@ -350,7 +386,10 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
                     Text(
                       'Active Alerts',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.54),
                         fontSize: 13,
                       ),
                     ),
@@ -375,14 +414,18 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
               children: [
                 Icon(
                   _isPolling ? Icons.sync : Icons.radar,
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.35),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.35),
                   size: 13,
                 ),
                 const SizedBox(width: 5),
                 Text(
                   'Last checked: $_lastCheckedLabel',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.38),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.38),
                     fontSize: 11,
                   ),
                 ),
@@ -395,7 +438,10 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
                       Icon(
                         Icons.refresh_rounded,
                         color: _isPolling
-                            ? Theme.of(context).colorScheme.onSurface.withOpacity(0.2)
+                            ? Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withOpacity(0.2)
                             : const Color(0xFFFFC229),
                         size: 14,
                       ),
@@ -404,7 +450,10 @@ class _FlightMonitorCardState extends State<FlightMonitorCard> {
                         'Refresh',
                         style: TextStyle(
                           color: _isPolling
-                              ? Theme.of(context).colorScheme.onSurface.withOpacity(0.2)
+                              ? Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withOpacity(0.2)
                               : const Color(0xFFFFC229),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,

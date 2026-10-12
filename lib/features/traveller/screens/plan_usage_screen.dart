@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
-import '../../auth/data/models/user_profile.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
-import '../models/trip_model.dart';
 import '../presentation/providers/trips_provider.dart';
 import '../presentation/providers/profile_provider.dart';
 import '../utils/add_flight_navigation.dart';
@@ -49,16 +46,24 @@ class _PlanUsageScreenState extends State<PlanUsageScreen> {
 
     final plan = auth.user?.plan;
     final isFree = plan == null || plan.trim().isEmpty || plan.contains('Free');
-    final planName = isFree ? 'Free Plan' : (plan.endsWith('Plan') || plan.endsWith('Pass') ? plan : '$plan Plan');
+    final planName = isFree
+        ? 'Free Plan'
+        : (plan.endsWith('Plan') || plan.endsWith('Pass')
+            ? plan
+            : '$plan Plan');
 
     final stats = profileProvider.stats;
     final trips = tripsProvider.trips;
     final usedFlights = stats?.flightsMonitored ?? trips.length;
 
-    final maxFlights = isFree ? freeFlightLimit : (stats?.flightsMonitoredMax ?? freeFlightLimit);
+    final maxFlights = isFree
+        ? freeFlightLimit
+        : (stats?.flightsMonitoredMax ?? freeFlightLimit);
     final maxClaims = isFree ? 1 : (stats?.claimsFiledMax ?? 1);
-    final maxAiComplaintLetters = isFree ? 1 : (stats?.aiComplaintLettersMax ?? 1);
-    final maxAiAssistantQuestions = isFree ? 5 : (stats?.aiAssistantQuestionsMax ?? 5);
+    final maxAiComplaintLetters =
+        isFree ? 1 : (stats?.aiComplaintLettersMax ?? 1);
+    final maxAiAssistantQuestions =
+        isFree ? 5 : (stats?.aiAssistantQuestionsMax ?? 5);
     final maxDocumentUploads = isFree ? 5 : (stats?.documentUploadsMax ?? 5);
 
     final usedClaims = stats?.claimsFiled ?? 0;
@@ -66,7 +71,7 @@ class _PlanUsageScreenState extends State<PlanUsageScreen> {
     final usedAiAssistantQuestions = stats?.aiAssistantQuestions ?? 0;
     final usedDocumentUploads = stats?.documentUploads ?? 0;
 
-    final flightProgress = (usedFlights / maxFlights).clamp(0.0, 1.0).toDouble();
+    (usedFlights / maxFlights).clamp(0.0, 1.0).toDouble();
 
     return Scaffold(
       bottomNavigationBar: const TravellerBottomNav(activeIndex: 0),
@@ -102,7 +107,10 @@ class _PlanUsageScreenState extends State<PlanUsageScreen> {
                       Text(
                         'Monitor limits and plan resources',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.5),
                           fontSize: 12,
                         ),
                       ),
@@ -116,7 +124,8 @@ class _PlanUsageScreenState extends State<PlanUsageScreen> {
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Theme.of(context).colorScheme.outline),
+                  border:
+                      Border.all(color: Theme.of(context).colorScheme.outline),
                 ),
                 child: Column(
                   children: [
@@ -142,16 +151,22 @@ class _PlanUsageScreenState extends State<PlanUsageScreen> {
                               Text(
                                 planName,
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface,
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface,
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                isFree ? 'Basic Traveler Protection' : 'Premium Traveler Protection',
+                                isFree
+                                    ? 'Basic Traveler Protection'
+                                    : 'Premium Traveler Protection',
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface
+                                      .withOpacity(0.4),
                                   fontSize: 12,
                                 ),
                               ),
@@ -205,7 +220,8 @@ class _PlanUsageScreenState extends State<PlanUsageScreen> {
                       const SizedBox(height: 24),
                       ElevatedButton(
                         onPressed: () async {
-                          final upgraded = await showUpgradeToProDialog(context);
+                          final upgraded =
+                              await showUpgradeToProDialog(context);
                           if (upgraded == true && mounted) {
                             _loadData();
                           }
@@ -223,7 +239,8 @@ class _PlanUsageScreenState extends State<PlanUsageScreen> {
                           children: [
                             Icon(Icons.workspace_premium_outlined, size: 18),
                             SizedBox(width: 8),
-                            Text('Upgrade Plan', style: TextStyle(fontWeight: FontWeight.bold)),
+                            Text('Upgrade Plan',
+                                style: TextStyle(fontWeight: FontWeight.bold)),
                           ],
                         ),
                       ),
@@ -234,8 +251,10 @@ class _PlanUsageScreenState extends State<PlanUsageScreen> {
               const SizedBox(height: 28),
               if (isFree)
                 ListTile(
-                  leading: const Icon(Icons.info_outline, color: Color(0xFFFFC229)),
-                  title: const Text('Compare Pro Plan benefits', style: TextStyle(fontWeight: FontWeight.w600)),
+                  leading:
+                      const Icon(Icons.info_outline, color: Color(0xFFFFC229)),
+                  title: const Text('Compare Pro Plan benefits',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14),
                   onTap: () {
                     Navigator.push(
@@ -268,12 +287,21 @@ class _PlanUsageScreenState extends State<PlanUsageScreen> {
           children: [
             Row(
               children: [
-                Icon(icon, size: 16, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5)),
+                Icon(icon,
+                    size: 16,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.5)),
                 const SizedBox(width: 8),
-                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                Text(title,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 13)),
               ],
             ),
-            Text('$used / $max', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            Text('$used / $max',
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
           ],
         ),
         const SizedBox(height: 8),

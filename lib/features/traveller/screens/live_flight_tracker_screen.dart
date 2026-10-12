@@ -16,13 +16,13 @@ class LiveFlightTrackerScreen extends StatefulWidget {
   });
 
   @override
-  State<LiveFlightTrackerScreen> createState() => _LiveFlightTrackerScreenState();
+  State<LiveFlightTrackerScreen> createState() =>
+      _LiveFlightTrackerScreenState();
 }
 
 class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
     with TickerProviderStateMixin {
   bool _isLoading = true;
-  String? _errorMessage;
   Timer? _pollingTimer;
 
   // Plane state variables (animated smoothly)
@@ -68,7 +68,8 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
     _originCode = widget.trip?.origin ?? 'ISB';
     _destCode = widget.trip?.destination ?? 'JED';
 
-    _originLatLng = _airportCoords[_originCode] ?? const LatLng(33.5492, 72.8278);
+    _originLatLng =
+        _airportCoords[_originCode] ?? const LatLng(33.5492, 72.8278);
     _destLatLng = _airportCoords[_destCode] ?? const LatLng(21.6796, 39.1565);
 
     // Initial position on ground at origin
@@ -94,7 +95,9 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
     try {
       final data = await FlightRemoteDatasource.fetchLiveFlightPosition(
         _flightNumber,
-        flightDate: widget.trip?.departureDate ?? '',
+        flightDate: (widget.trip?.departureDate ?? '').split('T').first,
+        expectedOrigin: widget.trip?.origin ?? '',
+        expectedDestination: widget.trip?.destination ?? '',
       );
 
       if (mounted) {
@@ -170,8 +173,10 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
           final elapsedSec = now.difference(depTime).inSeconds;
           final t = (elapsedSec / totalSec).clamp(0.0, 1.0);
 
-          final lat = _originLatLng.latitude + (_destLatLng.latitude - _originLatLng.latitude) * t;
-          final lng = _originLatLng.longitude + (_destLatLng.longitude - _originLatLng.longitude) * t;
+          final lat = _originLatLng.latitude +
+              (_destLatLng.latitude - _originLatLng.latitude) * t;
+          final lng = _originLatLng.longitude +
+              (_destLatLng.longitude - _originLatLng.longitude) * t;
           targetPos = LatLng(lat, lng);
 
           bearing = _calculateBearing(_originLatLng, _destLatLng);
@@ -195,7 +200,8 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
     _animatePlane(targetPos, bearing, speed, altitude, remainingMinutes);
   }
 
-  void _animatePlane(LatLng targetPos, double targetBearing, int targetSpeed, int targetAltitude, int targetRemaining) {
+  void _animatePlane(LatLng targetPos, double targetBearing, int targetSpeed,
+      int targetAltitude, int targetRemaining) {
     if (_currentPlanePos == null) {
       setState(() {
         _currentPlanePos = targetPos;
@@ -228,14 +234,18 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
       final t = animation.value;
       if (!mounted) return;
       setState(() {
-        final lat = startPos.latitude + (targetPos.latitude - startPos.latitude) * t;
-        final lng = startPos.longitude + (targetPos.longitude - startPos.longitude) * t;
+        final lat =
+            startPos.latitude + (targetPos.latitude - startPos.latitude) * t;
+        final lng =
+            startPos.longitude + (targetPos.longitude - startPos.longitude) * t;
         _currentPlanePos = LatLng(lat, lng);
 
         _currentBearing = startBearing + (targetBearing - startBearing) * t;
         _currentSpeed = (startSpeed + (targetSpeed - startSpeed) * t).round();
-        _currentAltitude = (startAltitude + (targetAltitude - startAltitude) * t).round();
-        _remainingMinutes = (startRemaining + (targetRemaining - startRemaining) * t).round();
+        _currentAltitude =
+            (startAltitude + (targetAltitude - startAltitude) * t).round();
+        _remainingMinutes =
+            (startRemaining + (targetRemaining - startRemaining) * t).round();
       });
     });
 
@@ -275,7 +285,8 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
       final heading = random.nextDouble() * 360.0;
       surroundingMarkers.add(
         Marker(
-          point: LatLng(mapCenter.latitude + latOffset, mapCenter.longitude + lngOffset),
+          point: LatLng(
+              mapCenter.latitude + latOffset, mapCenter.longitude + lngOffset),
           width: 25,
           height: 25,
           child: Transform.rotate(
@@ -304,14 +315,16 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
               ),
               children: [
                 TileLayer(
-                  urlTemplate: 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+                  urlTemplate:
+                      'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
                   userAgentPackageName: 'com.flyredi.app',
                 ),
                 PolylineLayer(
                   polylines: [
                     Polyline(
                       points: [_originLatLng, _destLatLng],
-                      color: const Color(0xFF7C3AED), // Flightradar24 Purple Path
+                      color:
+                          const Color(0xFF7C3AED), // Flightradar24 Purple Path
                       strokeWidth: 4,
                     ),
                   ],
@@ -328,11 +341,16 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
                       height: 45,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface.withOpacity(0.9),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surface
+                              .withOpacity(0.9),
                           shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFF7C3AED), width: 2),
+                          border: Border.all(
+                              color: const Color(0xFF7C3AED), width: 2),
                         ),
-                        child: const Icon(Icons.flight_takeoff, color: Color(0xFF7C3AED), size: 18),
+                        child: const Icon(Icons.flight_takeoff,
+                            color: Color(0xFF7C3AED), size: 18),
                       ),
                     ),
 
@@ -343,11 +361,16 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
                       height: 45,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface.withOpacity(0.9),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surface
+                              .withOpacity(0.9),
                           shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFF10B981), width: 2),
+                          border: Border.all(
+                              color: const Color(0xFF10B981), width: 2),
                         ),
-                        child: const Icon(Icons.flight_land, color: Color(0xFF10B981), size: 18),
+                        child: const Icon(Icons.flight_land,
+                            color: Color(0xFF10B981), size: 18),
                       ),
                     ),
 
@@ -376,7 +399,9 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
                               angle: (_currentBearing - 90.0) * (pi / 180),
                               child: Icon(
                                 Icons.flight,
-                                color: isAirborne ? const Color(0xFFEF4444) : Colors.grey,
+                                color: isAirborne
+                                    ? const Color(0xFFEF4444)
+                                    : Colors.grey,
                                 size: 32,
                               ),
                             ),
@@ -418,9 +443,14 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
               child: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface.withOpacity(0.85),
+                  color:
+                      Theme.of(context).colorScheme.surface.withOpacity(0.85),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1)),
+                  border: Border.all(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withOpacity(0.1)),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.3),
@@ -429,7 +459,8 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
                     ),
                   ],
                 ),
-                child: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface, size: 20),
+                child: Icon(Icons.arrow_back,
+                    color: Theme.of(context).colorScheme.onSurface, size: 20),
               ),
             ),
           ),
@@ -443,7 +474,8 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface.withOpacity(0.85),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Theme.of(context).colorScheme.outline),
+                border:
+                    Border.all(color: Theme.of(context).colorScheme.outline),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -453,7 +485,10 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
                   Text(
                     '$_originCode → $_destCode',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withOpacity(0.8),
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,
@@ -506,23 +541,33 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
                           Text(
                             _airline,
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withOpacity(0.5),
                               fontSize: 12,
                             ),
                           ),
                         ],
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
                           color: isAirborne
                               ? const Color(0xFF10B981).withOpacity(0.1)
-                              : Theme.of(context).colorScheme.onSurface.withOpacity(0.05),
+                              : Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withOpacity(0.05),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: isAirborne
                                 ? const Color(0xFF10B981).withOpacity(0.3)
-                                : Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
+                                : Theme.of(context)
+                                    .colorScheme
+                                    .onSurface
+                                    .withOpacity(0.1),
                           ),
                         ),
                         child: Row(
@@ -531,7 +576,10 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
                               isAirborne ? Icons.sensors : Icons.info_outline,
                               color: isAirborne
                                   ? const Color(0xFF10B981)
-                                  : Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                  : Theme.of(context)
+                                      .colorScheme
+                                      .onSurface
+                                      .withOpacity(0.6),
                               size: 14,
                             ),
                             const SizedBox(width: 4),
@@ -540,7 +588,10 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
                               style: TextStyle(
                                 color: isAirborne
                                     ? const Color(0xFF10B981)
-                                    : Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
+                                    : Theme.of(context)
+                                        .colorScheme
+                                        .onSurface
+                                        .withOpacity(0.8),
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 0.5,
@@ -573,7 +624,9 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
                       ),
                       _buildStatItem(
                         'ETA',
-                        _remainingMinutes > 0 ? _formatEta(_remainingMinutes) : '—',
+                        _remainingMinutes > 0
+                            ? _formatEta(_remainingMinutes)
+                            : '—',
                         '',
                         Icons.schedule,
                       ),
@@ -588,7 +641,8 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
     );
   }
 
-  Widget _buildStatItem(String label, String value, String unit, IconData icon) {
+  Widget _buildStatItem(
+      String label, String value, String unit, IconData icon) {
     return Column(
       children: [
         Icon(icon, color: const Color(0xFFFFC229), size: 20),
@@ -618,7 +672,8 @@ class _LiveFlightTrackerScreenState extends State<LiveFlightTrackerScreen>
               Text(
                 unit,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
                   fontSize: 10,
                 ),
               ),

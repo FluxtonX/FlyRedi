@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
 import '../models/trip_model.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 import '../presentation/providers/trips_provider.dart';
 import '../utils/add_flight_navigation.dart';
 import '../widgets/traveller_bottom_nav.dart';
+import 'sentinel_monitor_screen.dart';
 
 class UpcomingTripsScreen extends StatefulWidget {
   const UpcomingTripsScreen({super.key});
@@ -208,6 +208,9 @@ class _UpcomingTripsScreenState extends State<UpcomingTripsScreen> {
       );
     }
 
+    final activeTrips = trips.where((t) => !t.isFinished).toList();
+    final historyTrips = trips.where((t) => t.isFinished).toList();
+
     return RefreshIndicator(
       onRefresh: _loadLimitData,
       color: const Color(0xFFFFC229),
@@ -230,7 +233,7 @@ class _UpcomingTripsScreenState extends State<UpcomingTripsScreen> {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  'No upcoming trip for now',
+                  'No trips added yet',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
                     fontSize: 12,
@@ -238,40 +241,100 @@ class _UpcomingTripsScreenState extends State<UpcomingTripsScreen> {
                   ),
                 ),
               )
-            else
-              ...trips.map((trip) {
-                final firstLeg =
-                    trip.timeline.isNotEmpty ? trip.timeline.first : null;
-                final flightLabel = _tripFlightLabel(trip);
-                final origin = _tripLocationLabel(trip.origin, 'Origin not set');
-                final destination =
-                    _tripLocationLabel(trip.destination, 'Destination not set');
-                final departureDate = _tripDateLabel(trip);
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: _buildUpcomingFlightCard(
-                    airlineName: flightLabel,
-                    flightCode: flightLabel,
-                    status: trip.trackingEnabled ? 'Active' : trip.status,
-                    statusColor: trip.trackingEnabled
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFFFFC229),
-                    from: origin,
-                    fromTime: _formatFlightTime(firstLeg?.fromTime, 'Departure'),
-                    fromCity: origin,
-                    to: destination,
-                    toTime: _formatFlightTime(firstLeg?.toTime, 'Arrival'),
-                    toCity: destination,
-                    terminal: 'Terminal not set',
-                    gate: 'Gate not set',
-                    date: departureDate,
-                    isDeleting: _deletingTripIds.contains(trip.id),
-                    onDelete: () => _confirmDeleteTrip(trip),
+            else ...[
+              if (activeTrips.isNotEmpty) ...[
+                Text(
+                  'Upcoming & Active Trips (${activeTrips.length})',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
-                );
-              }),
+                ),
+                const SizedBox(height: 14),
+                ...activeTrips.map((trip) => _buildTripCardItem(trip)),
+              ],
+              if (historyTrips.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    const Icon(Icons.history_rounded,
+                        color: Color(0xFFFFC229), size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Flight History (${historyTrips.length})',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                ...historyTrips.map((trip) => _buildTripCardItem(trip)),
+              ],
+            ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTripCardItem(TripModel trip) {
+    final firstLeg = trip.timeline.isNotEmpty ? trip.timeline.first : null;
+    final flightLabel = _tripFlightLabel(trip);
+    final origin = _tripLocationLabel(trip.origin, 'Origin not set');
+    final destination =
+        _tripLocationLabel(trip.destination, 'Destination not set');
+    final departureDate = _tripDateLabel(trip);
+
+    final isCancelled = trip.status.toLowerCase() == 'cancelled' ||
+        trip.status.toLowerCase() == 'canceled';
+    final isLanded = trip.status.toLowerCase() == 'landed' ||
+        trip.status.toLowerCase() == 'completed';
+
+    final statusText = isCancelled
+        ? 'Cancelled'
+        : isLanded
+            ? 'Landed'
+            : (trip.isActiveMonitored ? 'Active' : trip.status);
+
+    final statusColor = isCancelled
+        ? const Color(0xFFEF4444)
+        : isLanded
+            ? const Color(0xFF10B981)
+            : (trip.isActiveMonitored
+                ? const Color(0xFF10B981)
+                : const Color(0xFFFFC229));
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => SentinelMonitorScreen(initialTrip: trip),
+            ),
+          );
+        },
+        child: _buildUpcomingFlightCard(
+          airlineName: flightLabel,
+          flightCode: flightLabel,
+          status: statusText,
+          statusColor: statusColor,
+          from: origin,
+          fromTime: _formatFlightTime(firstLeg?.fromTime, 'Departure'),
+          fromCity: origin,
+          to: destination,
+          toTime: _formatFlightTime(firstLeg?.toTime, 'Arrival'),
+          toCity: destination,
+          terminal: 'Terminal not set',
+          gate: 'Gate not set',
+          date: departureDate,
+          isDeleting: _deletingTripIds.contains(trip.id),
+          onDelete: () => _confirmDeleteTrip(trip),
         ),
       ),
     );

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
 import '../widgets/workflow_timeline_tracker.dart';
 import '../widgets/disruption_details_card.dart';
 import '../widgets/confirmation_card.dart';
@@ -11,6 +10,7 @@ import '../widgets/traveller_bottom_nav.dart';
 import 'complaint_ready_screen.dart';
 
 import '../models/alert_model.dart';
+import '../utils/disruption_context.dart';
 
 class ResolutionWorkflowScreen extends StatefulWidget {
   final AlertModel? alert;
@@ -25,6 +25,8 @@ class ResolutionWorkflowScreen extends StatefulWidget {
 class _ResolutionWorkflowScreenState extends State<ResolutionWorkflowScreen> {
   int _currentStep = 1;
   final ScrollController _scrollController = ScrollController();
+  // Bug 3 fix: track the passenger's explicit resolution choice
+  int? _selectedResolutionOption;
 
   void _goToStep(int step) {
     setState(() {
@@ -45,6 +47,17 @@ class _ResolutionWorkflowScreenState extends State<ResolutionWorkflowScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.alert == null || !isResolutionEvent(widget.alert!.eventType)) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Resolution')),
+        body: const Center(
+            child: Padding(
+          padding: EdgeInsets.all(24),
+          child:
+              Text('Select a delayed or cancelled flight to start resolution.'),
+        )),
+      );
+    }
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -191,7 +204,9 @@ class _ResolutionWorkflowScreenState extends State<ResolutionWorkflowScreen> {
           ],
         );
       case 2:
+        // Bug 2 fix: pass alert so PassengerRightsView resolves the correct law
         return PassengerRightsView(
+          alert: widget.alert,
           onContinue: () {
             _goToStep(3);
           },
@@ -203,19 +218,28 @@ class _ResolutionWorkflowScreenState extends State<ResolutionWorkflowScreen> {
           },
         );
       case 4:
+        // Bug 3 fix: callback now receives the chosen option
         return ChooseResolutionView(
-          onContinue: () {
+          onContinue: (int chosen) {
+            setState(() {
+              _selectedResolutionOption = chosen;
+            });
             _goToStep(5);
           },
         );
       case 5:
+        // Bug 3 fix: forward the chosen option so amounts/type are correct
         return ReviewSubmitView(
           alert: widget.alert,
+          selectedResolutionOption: _selectedResolutionOption,
           onSubmit: () {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => ComplaintReadyScreen(alert: widget.alert),
+                builder: (context) => ComplaintReadyScreen(
+                  alert: widget.alert,
+                  selectedResolutionOption: _selectedResolutionOption,
+                ),
               ),
             );
           },

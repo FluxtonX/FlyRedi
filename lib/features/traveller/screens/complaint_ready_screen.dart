@@ -3,16 +3,23 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
+import '../utils/airline_name_resolver.dart';
 import '../widgets/traveller_bottom_nav.dart';
 import 'email_preview_screen.dart';
-import 'add_authorities_screen.dart';
 
 import '../models/alert_model.dart';
 
 class ComplaintReadyScreen extends StatefulWidget {
   final AlertModel? alert;
 
-  const ComplaintReadyScreen({super.key, this.alert});
+  /// Bug 3: chosen resolution option (1=Full Refund, 2=Rebooking, 3=Refund+Comp)
+  final int? selectedResolutionOption;
+
+  const ComplaintReadyScreen({
+    super.key,
+    this.alert,
+    this.selectedResolutionOption,
+  });
 
   @override
   State<ComplaintReadyScreen> createState() => _ComplaintReadyScreenState();
@@ -40,13 +47,16 @@ class _ComplaintReadyScreenState extends State<ComplaintReadyScreen> {
   void initState() {
     super.initState();
     final alert = widget.alert;
-    _airline =
-        alert != null && alert.airline.isNotEmpty ? alert.airline : 'Air Peace';
+    // Bug 6 fix: resolve correct airline name from flight code prefix
+    _airline = AirlineNameResolver.resolve(
+      alert?.flightCode ?? '',
+      alert?.airline ?? '',
+    );
     _flightCode = alert != null && alert.flightCode.isNotEmpty
         ? alert.flightCode
-        : 'W3 205';
+        : 'Flight unavailable';
 
-    _route = 'Lagos (LOS) → Abuja (ABV)';
+    _route = 'Route unavailable';
     if (alert != null &&
         alert.message.contains('(') &&
         alert.message.contains(')')) {
@@ -64,11 +74,11 @@ class _ComplaintReadyScreenState extends State<ComplaintReadyScreen> {
       }
     }
 
-    _dateStr = 'April 27, 2026';
-    _timeStr = '14:00 WAT';
-    if (alert != null && alert.createdAt.isNotEmpty) {
+    _dateStr = 'Flight date unavailable';
+    _timeStr = 'Departure time unavailable';
+    if (alert != null && (alert.flightDate ?? '').isNotEmpty) {
       try {
-        final dt = DateTime.parse(alert.createdAt).toLocal();
+        final dt = DateTime.parse(alert.flightDate!);
         final months = [
           'January',
           'February',
@@ -84,38 +94,58 @@ class _ComplaintReadyScreenState extends State<ComplaintReadyScreen> {
           'December'
         ];
         _dateStr = '${months[dt.month - 1]} ${dt.day}, ${dt.year}';
-        final hour = dt.hour.toString().padLeft(2, '0');
-        final minute = dt.minute.toString().padLeft(2, '0');
-        _timeStr = '$hour:$minute WAT';
       } catch (_) {}
     }
+
+    _timeStr = alert?.scheduledDeparture ?? 'Departure time unavailable';
 
     _issue = alert != null && alert.eventType.isNotEmpty
         ? alert.eventType
         : 'Flight Cancellation';
 
     final isDelay = _issue.toLowerCase().contains('delay');
-    _ref = isDelay ? 'ABC456' : 'ABC123';
+    _ref = alert?.bookingReference ?? 'Not provided';
 
-    _refundText = isDelay
-        ? 'Delay care allowance (₦15,000)'
-        : 'Full refund of ticket fare (₦85,000)';
-    _compText = isDelay
-        ? 'Statutory compensation (₦30,000)'
-        : 'Statutory compensation (₦45,000)';
-    _totalText = isDelay ? 'Total Amount: ₦45,000' : 'Total Amount: ₦130,000';
+    // Bug 3 fix: derive refund/comp text from the passenger's chosen option
+    final resOption = widget.selectedResolutionOption ?? 3;
+    switch (resOption) {
+      case 1: // Full Refund Only
+        _refundText = isDelay
+            ? 'Care and assistance where applicable'
+            : 'Refund of verified ticket fare where applicable';
+        _compText = '';
+        _totalText =
+            isDelay ? 'Amount to be verified' : 'Amount to be verified';
+        break;
+      case 2: // Rebooking
+        _refundText = 'Rebooking on next available flight';
+        _compText = '';
+        _totalText = 'Cost: No charge';
+        break;
+      case 3: // Refund + Compensation (default)
+      default:
+        _refundText = isDelay
+            ? 'Care and assistance where applicable'
+            : 'Refund of verified ticket fare where applicable';
+        _compText = isDelay
+            ? 'Compensation subject to eligibility verification'
+            : 'Compensation subject to eligibility verification';
+        _totalText =
+            isDelay ? 'Amount to be verified' : 'Amount to be verified';
+        break;
+    }
 
     final auth = context.read<AuthProvider>();
     final user = auth.user;
     _userName = user != null && user.displayName.isNotEmpty
         ? user.displayName
-        : 'Rahmat Ullah';
+        : 'Passenger name not provided';
     _userEmail = user != null && user.email.isNotEmpty
         ? user.email
-        : 'rahmat@skyrightz360.com';
+        : 'Email not provided';
     _userPhone = user != null && user.phoneNumber.isNotEmpty
         ? user.phoneNumber
-        : '+234 801 234 5678';
+        : 'Phone not provided';
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _generateEmailWithGemini();
@@ -128,6 +158,22 @@ class _ComplaintReadyScreenState extends State<ComplaintReadyScreen> {
     });
 
     try {
+      // Build the request clause based on what the passenger chose
+      final resOption = widget.selectedResolutionOption ?? 3;
+      String requestClause;
+      if (resOption == 2) {
+        requestClause =
+            'Include a clear request for REBOOKING on the next available flight at no additional cost. '
+            'Do NOT request a refund or monetary compensation.';
+      } else if (resOption == 1) {
+        requestClause =
+            'Include a clear request for a FULL REFUND of the ticket fare ($_refundText). '
+            'Total amount: $_totalText. Do NOT request compensation.';
+      } else {
+        requestClause =
+            'Include a clear but brief request for $_refundText and $_compText for a total of $_totalText under Nigerian Civil Aviation Regulations (NCAA Part 19).';
+      }
+
       final String prompt = """
 Write a professional, concise, and short complaint email to $_airline Customer Service regarding a flight disruption.
 Use these flight details:
@@ -139,7 +185,7 @@ Use these flight details:
 - Booking Reference: $_ref
 - Disruption Type: $_issue
 
-Include a clear but brief request for $_refundText and $_compText for a total of $_totalText under Nigerian Civil Aviation Regulations (NCAA Part 19).
+$requestClause
 Mention that the required supporting documents (ticket, cancellation notice, passport ID) are attached.
 The tone must be professional, demanding but polite. Keep it short, clean, and directly to the point.
 Do not include any subject line or placeholders like [Your Name] in the email body, start directly with "Dear $_airline Customer Service," and end with the passenger's details:
@@ -230,19 +276,20 @@ $_userPhone
   @override
   Widget build(BuildContext context) {
     final alert = widget.alert;
-    final airline =
-        alert != null && alert.airline.isNotEmpty ? alert.airline : 'Air Peace';
+    final airline = alert != null && alert.airline.isNotEmpty
+        ? alert.airline
+        : 'Airline unavailable';
     final emailTo =
         'complaints@${airline.toLowerCase().replaceAll(' ', '')}.com';
 
     final flightCode = alert != null && alert.flightCode.isNotEmpty
         ? alert.flightCode
-        : 'W3 205';
+        : 'Flight unavailable';
 
     String dateStr = '27 Apr 2026';
-    if (alert != null && alert.createdAt.isNotEmpty) {
+    if (alert != null && (alert.flightDate ?? '').isNotEmpty) {
       try {
-        final dt = DateTime.parse(alert.createdAt).toLocal();
+        final dt = DateTime.parse(alert.flightDate!);
         final monthsAbbr = [
           'Jan',
           'Feb',
@@ -507,6 +554,8 @@ $_userPhone
                                     context,
                                     MaterialPageRoute(
                                       builder: (context) => EmailPreviewScreen(
+                                        selectedResolutionOption:
+                                            widget.selectedResolutionOption,
                                         alert: alert,
                                         pregeneratedEmailBody:
                                             _generatedEmailBody,
@@ -686,6 +735,8 @@ $_userPhone
                         context,
                         MaterialPageRoute(
                           builder: (context) => EmailPreviewScreen(
+                            selectedResolutionOption:
+                                widget.selectedResolutionOption,
                             alert: alert,
                             pregeneratedEmailBody: _generatedEmailBody,
                           ),

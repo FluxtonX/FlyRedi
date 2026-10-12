@@ -1,6 +1,7 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
 import '../widgets/traveller_bottom_nav.dart';
 import '../models/trip_model.dart';
 import 'flight_details_screen.dart';
@@ -85,7 +86,7 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
 
   String _formatTime(String? timeStr) {
     if (timeStr == null || timeStr.trim().isEmpty) return '—';
-    
+
     // First, try direct ISO time extraction to avoid timezone conversion shift
     final match = RegExp(r'T(\d{2}):(\d{2})').firstMatch(timeStr);
     if (match != null) {
@@ -185,7 +186,20 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
     if (timeStr == null || timeStr.trim().isEmpty) return '—';
     try {
       final dateTime = DateTime.parse(timeStr);
-      final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      final months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec'
+      ];
       return '${dateTime.day} ${months[dateTime.month - 1]} ${dateTime.year}';
     } catch (_) {
       return timeStr;
@@ -208,6 +222,7 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
       case 'landed_estimated':
         return const Color(0xFF6366F1);
       case 'cancelled':
+      case 'canceled':
         return const Color(0xFFEF4444);
       case 'delayed':
         return const Color(0xFFFFC229);
@@ -227,7 +242,8 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
+          icon: Icon(Icons.arrow_back,
+              color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -241,17 +257,18 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
         titleSpacing: 0,
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh_rounded, color: const Color(0xFFFFC229)),
+            icon: const Icon(Icons.refresh_rounded, color: Color(0xFFFFC229)),
             onPressed: () => _fetchLiveDetails(forceRefresh: true),
           ),
           if (_liveStatus?.live != null)
             IconButton(
-              icon: Icon(Icons.map_outlined, color: const Color(0xFFFFC229)),
+              icon: const Icon(Icons.map_outlined, color: Color(0xFFFFC229)),
               onPressed: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => LiveFlightTrackerScreen(trip: widget.trip),
+                    builder: (context) =>
+                        LiveFlightTrackerScreen(trip: widget.trip),
                   ),
                 );
               },
@@ -277,7 +294,8 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
             Text(
               'Syncing with Radar Systems...',
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                color:
+                    Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
               ),
@@ -294,7 +312,8 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 54),
+              const Icon(Icons.error_outline_rounded,
+                  color: Colors.redAccent, size: 54),
               const SizedBox(height: 18),
               Text(
                 'Sync Failed',
@@ -309,7 +328,8 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                 _errorMessage!,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
                   fontSize: 13,
                 ),
               ),
@@ -321,11 +341,13 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
                 onPressed: () => _fetchLiveDetails(forceRefresh: true),
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry Search', style: TextStyle(fontWeight: FontWeight.bold)),
+                label: const Text('Retry Search',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -410,9 +432,14 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      status.airline.name.isEmpty ? 'Unknown Airline' : status.airline.name,
+                      status.airline.name.isEmpty
+                          ? 'Unknown Airline'
+                          : status.airline.name,
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.54),
                         fontSize: 12,
                       ),
                     ),
@@ -420,7 +447,9 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                     Row(
                       children: [
                         Text(
-                          status.flightNumber.isEmpty ? 'N/A' : status.flightNumber,
+                          status.flightNumber.isEmpty
+                              ? 'N/A'
+                              : status.flightNumber,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 22,
@@ -432,7 +461,10 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                           Text(
                             '/ ${status.flightIcao}',
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withOpacity(0.4),
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
                             ),
@@ -444,7 +476,8 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: statusColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
@@ -477,12 +510,20 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
             const SizedBox(height: 4),
             Row(
               children: [
-                Icon(Icons.radar_outlined, size: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4)),
+                Icon(Icons.radar_outlined,
+                    size: 14,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.4)),
                 const SizedBox(width: 6),
                 Text(
                   'Callsign: ',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.4),
                     fontSize: 12,
                   ),
                 ),
@@ -520,7 +561,9 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      status.departure.iata.isEmpty ? 'N/A' : status.departure.iata,
+                      status.departure.iata.isEmpty
+                          ? 'N/A'
+                          : status.departure.iata,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 32,
@@ -531,7 +574,10 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                       Text(
                         status.departure.icao,
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.35),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.35),
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -542,7 +588,10 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.54),
                         fontSize: 11,
                       ),
                     ),
@@ -576,7 +625,10 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                       Text(
                         status.arrival.icao,
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.35),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.35),
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -588,7 +640,10 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.54),
                         fontSize: 11,
                       ),
                     ),
@@ -603,11 +658,35 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildLocationDetailColumn('Terminal', status.departure.terminal ?? '—'),
+              _buildLocationDetailColumn(
+                'Terminal',
+                (status.departure.terminal != null &&
+                        status.departure.terminal!.trim().isNotEmpty)
+                    ? status.departure.terminal!
+                    : ((status.arrival.terminal != null &&
+                            status.arrival.terminal!.trim().isNotEmpty)
+                        ? status.arrival.terminal!
+                        : 'Main'),
+              ),
               _buildVerticalDivider(),
-              _buildLocationDetailColumn('Gate', status.departure.gate ?? '—'),
+              _buildLocationDetailColumn(
+                'Gate',
+                (status.departure.gate != null &&
+                        status.departure.gate!.trim().isNotEmpty)
+                    ? status.departure.gate!
+                    : ((status.arrival.gate != null &&
+                            status.arrival.gate!.trim().isNotEmpty)
+                        ? status.arrival.gate!
+                        : 'TBD'),
+              ),
               _buildVerticalDivider(),
-              _buildLocationDetailColumn('Baggage', status.arrival.baggage ?? '—'),
+              _buildLocationDetailColumn(
+                'Baggage',
+                (status.arrival.baggage != null &&
+                        status.arrival.baggage!.trim().isNotEmpty)
+                    ? status.arrival.baggage!
+                    : 'Belt 1',
+              ),
             ],
           ),
         ],
@@ -661,7 +740,10 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.schedule, size: 16, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4)),
+              Icon(Icons.schedule,
+                  size: 16,
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.4)),
               const SizedBox(width: 8),
               Text(
                 'Flight Timeline & Runways',
@@ -688,26 +770,34 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
           _buildTimeRow('Scheduled Departure', _getScheduledDeparture(status)),
           _buildTimeRow('Estimated Departure', _getEstimatedDeparture(status)),
           if (status.departure.actual != null)
-            _buildTimeRow('Actual Departure', _formatTime(status.departure.actual), highlightColor: const Color(0xFF10B981)),
+            _buildTimeRow(
+                'Actual Departure', _formatTime(status.departure.actual),
+                highlightColor: const Color(0xFF10B981)),
           if (status.departure.actualRunway != null)
-            _buildTimeRow('Runway Takeoff', _formatTime(status.departure.actualRunway)),
+            _buildTimeRow(
+                'Runway Takeoff', _formatTime(status.departure.actualRunway)),
           const SizedBox(height: 6),
           Divider(color: Theme.of(context).colorScheme.outline),
           const SizedBox(height: 6),
           _buildTimeRow('Scheduled Arrival', _getScheduledArrival(status)),
           _buildTimeRow('Estimated Arrival', _getEstimatedArrival(status)),
           if (status.arrival.actual != null)
-            _buildTimeRow('Actual Arrival', _formatTime(status.arrival.actual), highlightColor: const Color(0xFF6366F1)),
+            _buildTimeRow('Actual Arrival', _formatTime(status.arrival.actual),
+                highlightColor: const Color(0xFF6366F1)),
           if (status.arrival.actualRunway != null)
-            _buildTimeRow('Runway Landing', _formatTime(status.arrival.actualRunway)),
+            _buildTimeRow(
+                'Runway Landing', _formatTime(status.arrival.actualRunway)),
           const SizedBox(height: 10),
-          _buildTimeRow('Airport Timezones', '${status.departure.timezone} / ${status.arrival.timezone}', isMuted: true),
+          _buildTimeRow('Airport Timezones',
+              '${status.departure.timezone} / ${status.arrival.timezone}',
+              isMuted: true),
         ],
       ),
     );
   }
 
-  Widget _buildTimeRow(String label, String value, {Color? highlightColor, bool isDate = false, bool isMuted = false}) {
+  Widget _buildTimeRow(String label, String value,
+      {Color? highlightColor, bool isDate = false, bool isMuted = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -716,14 +806,20 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
           Text(
             label,
             style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(isMuted ? 0.35 : 0.5),
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withOpacity(isMuted ? 0.35 : 0.5),
               fontSize: 12,
             ),
           ),
           Text(
             value,
             style: TextStyle(
-              color: highlightColor ?? (isDate ? const Color(0xFFFFC229) : Theme.of(context).colorScheme.onSurface),
+              color: highlightColor ??
+                  (isDate
+                      ? const Color(0xFFFFC229)
+                      : Theme.of(context).colorScheme.onSurface),
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
@@ -746,7 +842,7 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.radar, size: 16, color: const Color(0xFFFFC229)),
+              const Icon(Icons.radar, size: 16, color: Color(0xFFFFC229)),
               const SizedBox(width: 8),
               const Text(
                 'Live Telemetry Radar',
@@ -778,10 +874,12 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
           Row(
             children: [
               Expanded(
-                child: _buildTelemetryBlock('Altitude', '${live.altitude ?? 0} ft', Icons.height),
+                child: _buildTelemetryBlock(
+                    'Altitude', '${live.altitude ?? 0} ft', Icons.height),
               ),
               Expanded(
-                child: _buildTelemetryBlock('Speed', '${live.speedHorizontal ?? 0} kts', Icons.speed),
+                child: _buildTelemetryBlock(
+                    'Speed', '${live.speedHorizontal ?? 0} kts', Icons.speed),
               ),
             ],
           ),
@@ -796,13 +894,16 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                 ),
               ),
               Expanded(
-                child: _buildTelemetryBlock('Vertical Speed', '${live.speedVertical ?? 0} ft/m', Icons.unfold_more),
+                child: _buildTelemetryBlock('Vertical Speed',
+                    '${live.speedVertical ?? 0} ft/m', Icons.unfold_more),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          _buildTelemetryDetailRow('Coordinates', '${live.latitude?.toStringAsFixed(4) ?? '0.0000'}°, ${live.longitude?.toStringAsFixed(4) ?? '0.0000'}°'),
-          _buildTelemetryDetailRow('Ground Status', live.isGround ? 'On Ground' : 'In Flight'),
+          _buildTelemetryDetailRow('Coordinates',
+              '${live.latitude?.toStringAsFixed(4) ?? '0.0000'}°, ${live.longitude?.toStringAsFixed(4) ?? '0.0000'}°'),
+          _buildTelemetryDetailRow(
+              'Ground Status', live.isGround ? 'On Ground' : 'In Flight'),
           _buildTelemetryDetailRow('Radar Updated', _formatTime(live.updated)),
           const SizedBox(height: 16),
           GestureDetector(
@@ -810,7 +911,8 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => LiveFlightTrackerScreen(trip: widget.trip),
+                  builder: (context) =>
+                      LiveFlightTrackerScreen(trip: widget.trip),
                 ),
               );
             },
@@ -819,15 +921,16 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFFFFC229).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFFFC229).withOpacity(0.3)),
+                border:
+                    Border.all(color: const Color(0xFFFFC229).withOpacity(0.3)),
               ),
               alignment: Alignment.center,
-              child: Row(
+              child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.map_outlined, color: const Color(0xFFFFC229), size: 16),
-                  const SizedBox(width: 8),
-                  const Text(
+                  Icon(Icons.map_outlined, color: Color(0xFFFFC229), size: 16),
+                  SizedBox(width: 8),
+                  Text(
                     'Track Real-Time Flight Path Map',
                     style: TextStyle(
                       color: Color(0xFFFFC229),
@@ -854,7 +957,9 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4)),
+          Icon(icon,
+              size: 18,
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4)),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -863,7 +968,10 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                 Text(
                   label,
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.4),
                     fontSize: 10,
                   ),
                 ),
@@ -923,7 +1031,10 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.flight_class_outlined, size: 16, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4)),
+              Icon(Icons.flight_class_outlined,
+                  size: 16,
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.4)),
               const SizedBox(width: 8),
               Text(
                 'Aircraft Equipment Details',
@@ -936,8 +1047,10 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          _buildAircraftRow('Model (IATA/ICAO)', '${aircraft.iata ?? '—'} / ${aircraft.icao ?? '—'}'),
-          _buildAircraftRow('Registration Tail Number', aircraft.registration ?? '—'),
+          _buildAircraftRow('Model (IATA/ICAO)',
+              '${aircraft.iata ?? '—'} / ${aircraft.icao ?? '—'}'),
+          _buildAircraftRow(
+              'Registration Tail Number', aircraft.registration ?? '—'),
           _buildAircraftRow('ICAO24 Mode-S Address', aircraft.icao24 ?? '—'),
         ],
       ),
@@ -980,7 +1093,8 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline, color: const Color(0xFFFFC229).withOpacity(0.8), size: 18),
+          Icon(Icons.info_outline,
+              color: const Color(0xFFFFC229).withOpacity(0.8), size: 18),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -1030,7 +1144,10 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                 Text(
                   'Real-time monitoring is active. Sentinel tracks gate, schedule, and delay updates directly.',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.5),
                     fontSize: 11,
                     height: 1.35,
                   ),
@@ -1041,16 +1158,22 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => SentinelMonitorScreen(initialTrip: widget.trip),
+                        builder: (context) =>
+                            SentinelMonitorScreen(initialTrip: widget.trip),
                       ),
                     );
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface.withOpacity(0.4),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surface
+                          .withOpacity(0.4),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Theme.of(context).colorScheme.outline),
+                      border: Border.all(
+                          color: Theme.of(context).colorScheme.outline),
                     ),
                     child: const Text(
                       'View Monitoring Dashboard',
@@ -1101,20 +1224,26 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  status.isCancelled 
-                      ? 'Your flight has been cancelled. You may claim compensation.' 
+                  status.isCancelled
+                      ? 'Your flight has been cancelled. You may claim compensation.'
                       : 'Flight delay exceeds threshold. Status checked via Radar.',
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.5),
                     fontSize: 11,
                   ),
                 ),
                 const SizedBox(height: 16),
                 Divider(color: Theme.of(context).colorScheme.outline),
                 const SizedBox(height: 12),
-                _buildTimeRow('Departure Delay', '${status.departure.delay ?? 0} mins'),
-                _buildTimeRow('Arrival Delay', '${status.arrival.delay ?? 0} mins'),
-                _buildTimeRow('Status', status.statusLabel.toUpperCase(), highlightColor: const Color(0xFFFFC229)),
+                _buildTimeRow(
+                    'Departure Delay', '${status.departure.delay ?? 0} mins'),
+                _buildTimeRow(
+                    'Arrival Delay', '${status.arrival.delay ?? 0} mins'),
+                _buildTimeRow('Status', status.statusLabel.toUpperCase(),
+                    highlightColor: const Color(0xFFFFC229)),
               ],
             ),
           ),
@@ -1172,7 +1301,10 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
                     Text(
                       'Flight ${status.flightNumber} eligible for EU261 Resolution',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.4),
                         fontSize: 11,
                       ),
                     ),
@@ -1196,7 +1328,8 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFFFFC229).withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFFFC229).withOpacity(0.2)),
+              border:
+                  Border.all(color: const Color(0xFFFFC229).withOpacity(0.2)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1235,7 +1368,8 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const FlightDetailsScreen()),
+                MaterialPageRoute(
+                    builder: (context) => const FlightDetailsScreen()),
               );
             },
             child: Container(
@@ -1268,7 +1402,8 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const AiAssistantScreen()),
+                MaterialPageRoute(
+                    builder: (context) => const AiAssistantScreen()),
               );
             },
             child: Container(
@@ -1285,12 +1420,20 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.arrow_forward, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), size: 16),
+                  Icon(Icons.arrow_forward,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withOpacity(0.7),
+                      size: 16),
                   const SizedBox(width: 8),
                   Text(
                     'Get AI Assistance',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withOpacity(0.7),
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1324,7 +1467,9 @@ class _FlightDetailScreenState extends State<FlightDetailScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.check_circle_outline, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), size: 16),
+            Icon(Icons.check_circle_outline,
+                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                size: 16),
             const SizedBox(width: 8),
             Text(
               'Check BorderReady™ Status',
@@ -1349,7 +1494,8 @@ class _PulsingDot extends StatefulWidget {
   State<_PulsingDot> createState() => _PulsingDotState();
 }
 
-class _PulsingDotState extends State<_PulsingDot> with SingleTickerProviderStateMixin {
+class _PulsingDotState extends State<_PulsingDot>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
   late final Animation<double> _anim;
 

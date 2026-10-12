@@ -5,7 +5,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
 import '../../../core/constants/firestore_constants.dart';
 import '../widgets/traveller_bottom_nav.dart';
-import 'resolve_dashboard_screen.dart';
 
 class AiAssistantScreen extends StatefulWidget {
   final bool showBottomNav;
@@ -32,8 +31,9 @@ class ChatMessage {
 }
 
 class _AiAssistantScreenState extends State<AiAssistantScreen> {
-  static const String _geminiApiKey = 'AIzaSyA0TdiAQhzaEyndq_gznLcuI-Ib5ofYJkQ'; // Insert your Gemini API key here
-  
+  static const String _geminiApiKey =
+      'AIzaSyA0TdiAQhzaEyndq_gznLcuI-Ib5ofYJkQ'; // Insert your Gemini API key here
+
   final List<ChatMessage> _messages = [];
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -80,7 +80,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             _messages.add(ChatMessage(
               text: data['text'] as String? ?? '',
               isUser: data['isUser'] as bool? ?? true,
-              timestamp: (data['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now(),
+              timestamp:
+                  (data['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now(),
             ));
           }
           _showQuickQuestions = false;
@@ -141,7 +142,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     if (_geminiApiKey.isNotEmpty) {
       try {
         final List<Map<String, dynamic>> geminiContents = [];
-        const systemPrompt = "You are a professional travel assistant. Help the traveler with questions about flight delays, cancellations, passenger compensation rights, claims, and travel advice. Please be concise, professional, and helpful.\n\n";
+        const systemPrompt =
+            "You are a professional travel assistant. Help the traveler with questions about flight delays, cancellations, passenger compensation rights, claims, and travel advice. Please be concise, professional, and helpful.\n\n";
 
         for (int i = 0; i < history.length; i++) {
           final item = history[i];
@@ -169,14 +171,17 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           ]
         });
 
-        final url = Uri.parse('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$_geminiApiKey');
-        final response = await http.post(
-          url,
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'contents': geminiContents,
-          }),
-        ).timeout(const Duration(seconds: 10));
+        final url = Uri.parse(
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$_geminiApiKey');
+        final response = await http
+            .post(
+              url,
+              headers: {'Content-Type': 'application/json'},
+              body: jsonEncode({
+                'contents': geminiContents,
+              }),
+            )
+            .timeout(const Duration(seconds: 10));
 
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -191,7 +196,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 final replyText = firstPart['text'] as String?;
                 if (replyText != null && replyText.trim().isNotEmpty) {
                   reply = replyText.trim();
-                  
+
                   // Save assistant response to Firestore
                   final assistantMsgDoc = {
                     'text': reply,
@@ -210,7 +215,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             }
           }
         }
-        debugPrint('[AiAssistantScreen] Gemini API call returned status ${response.statusCode}: ${response.body}');
+        debugPrint(
+            '[AiAssistantScreen] Gemini API call returned status ${response.statusCode}: ${response.body}');
       } catch (e) {
         debugPrint('[AiAssistantScreen] Gemini API request failed: $e');
       }
@@ -219,20 +225,34 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     // 3. Generate local smart response based on keywords (Local Fallback)
     final lowerText = text.toLowerCase();
 
-    if (lowerText.contains('compensation') || lowerText.contains('payout') || lowerText.contains('refund')) {
-      reply = 'Under EU Regulation 261/2004 or US DOT rules, you may be entitled to up to €600 (or equivalent) in compensation for flight delays over 3 hours, cancellations, or denied boarding, unless caused by extraordinary circumstances (e.g., extreme weather).';
+    if (lowerText.contains('compensation') ||
+        lowerText.contains('payout') ||
+        lowerText.contains('refund')) {
+      reply =
+          'Under EU Regulation 261/2004 or US DOT rules, you may be entitled to up to €600 (or equivalent) in compensation for flight delays over 3 hours, cancellations, or denied boarding, unless caused by extraordinary circumstances (e.g., extreme weather).';
     } else if (lowerText.contains('delay') || lowerText.contains('late')) {
-      reply = 'If your flight is delayed:\n1. Keep your boarding pass.\n2. Ask the airline staff for the official reason.\n3. Request food and drink vouchers if the delay exceeds 2 hours.\n4. If delayed over 3 hours at your final destination, you may be eligible for financial compensation.';
-    } else if (lowerText.contains('cancel') || lowerText.contains('cancellation')) {
-      reply = 'If your flight is cancelled:\n1. The airline must offer you a full refund or re-routing.\n2. If you choose re-routing, they must provide meals, refreshments, and accommodation if overnight.\n3. If notified less than 14 days before departure, you might also claim compensation up to €600.';
+      reply =
+          'If your flight is delayed:\n1. Keep your boarding pass.\n2. Ask the airline staff for the official reason.\n3. Request food and drink vouchers if the delay exceeds 2 hours.\n4. If delayed over 3 hours at your final destination, you may be eligible for financial compensation.';
+    } else if (lowerText.contains('cancel') ||
+        lowerText.contains('cancellation')) {
+      reply =
+          'If your flight is cancelled:\n1. The airline must offer you a full refund or re-routing.\n2. If you choose re-routing, they must provide meals, refreshments, and accommodation if overnight.\n3. If notified less than 14 days before departure, you might also claim compensation up to €600.';
     } else if (lowerText.contains('claim') || lowerText.contains('file')) {
-      reply = 'To file a claim:\n1. Navigate to the "Claim Centre" tab in FlyRedi.\n2. Submit your flight details, airline, and disruption details.\n3. Our system will file the claim directly and track its progress with the relevant authorities.';
-    } else if (lowerText.contains('status') || lowerText.contains('track') || lowerText.contains('monitor')) {
-      reply = 'To monitor flight status, add the flight code to your home dashboard. The Flight Monitor card will automatically poll real-time status, delays, and gate details directly from AirLabs.';
-    } else if (lowerText.contains('hello') || lowerText.contains('hi') || lowerText.contains('hey')) {
-      reply = "Hello! I'm your AI travel assistant. I can answer questions about flight delays, cancellations, passenger compensation rights, and claim status. What can I do for you?";
+      reply =
+          'To file a claim:\n1. Navigate to the "Claim Centre" tab in FlyRedi.\n2. Submit your flight details, airline, and disruption details.\n3. Our system will file the claim directly and track its progress with the relevant authorities.';
+    } else if (lowerText.contains('status') ||
+        lowerText.contains('track') ||
+        lowerText.contains('monitor')) {
+      reply =
+          'To monitor flight status, add the flight code to your home dashboard. The Flight Monitor card will automatically poll real-time status, delays, and gate details directly from AirLabs.';
+    } else if (lowerText.contains('hello') ||
+        lowerText.contains('hi') ||
+        lowerText.contains('hey')) {
+      reply =
+          "Hello! I'm your AI travel assistant. I can answer questions about flight delays, cancellations, passenger compensation rights, and claim status. What can I do for you?";
     } else {
-      reply = "I'm here to help with your travel questions. You can ask about flight delays, cancellations, passenger compensation rights, or how to file a claim. Let me know how I can assist you!";
+      reply =
+          "I'm here to help with your travel questions. You can ask about flight delays, cancellations, passenger compensation rights, or how to file a claim. Let me know how I can assist you!";
     }
 
     final assistantMsgDoc = {
@@ -273,7 +293,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     try {
       final startTime = DateTime.now();
       final response = await _sendAssistantMessage(cleanText, history);
-      
+
       final elapsed = DateTime.now().difference(startTime).inMilliseconds;
       if (elapsed < 800) {
         await Future.delayed(Duration(milliseconds: 800 - elapsed));
@@ -297,7 +317,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         _isTyping = false;
         _messages.add(
           ChatMessage(
-            text: 'Sorry, I could not reach the AI assistant right now. Please check your connection and try again.',
+            text:
+                'Sorry, I could not reach the AI assistant right now. Please check your connection and try again.',
             isUser: false,
             timestamp: DateTime.now(),
           ),
@@ -305,36 +326,6 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       });
       _scrollToBottom();
     }
-  }
-
-  void _resetChat() {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid != null) {
-      FirebaseFirestore.instance
-          .collection(FirestoreConstants.usersCollection)
-          .doc(uid)
-          .collection('ai_chats')
-          .get()
-          .then((snap) {
-        final batch = FirebaseFirestore.instance.batch();
-        for (final doc in snap.docs) {
-          batch.delete(doc.reference);
-        }
-        batch.commit();
-      });
-    }
-
-    setState(() {
-      _messages.clear();
-      _messages.add(
-        ChatMessage(
-          text: "Hello! I'm your AI travel assistant. How can I help you today?",
-          isUser: false,
-          timestamp: DateTime.now(),
-        ),
-      );
-      _showQuickQuestions = true;
-    });
   }
 
   @override
@@ -357,14 +348,17 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           padding: const EdgeInsets.only(top: 40, bottom: 12),
           child: Row(
             children: [
-              IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
-                onPressed: () {
-                  if (Navigator.canPop(context)) {
-                    Navigator.pop(context);
-                  }
-                },
-              ),
+              if (widget.showBottomNav && Navigator.canPop(context))
+                IconButton(
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    }
+                  },
+                )
+              else
+                const SizedBox(width: 20),
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
@@ -416,20 +410,21 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           Expanded(
             child: ListView(
               controller: _scrollController,
-              padding: EdgeInsets.all(24),
+              padding: const EdgeInsets.all(24),
               children: [
                 // Render message feed
-                ..._messages.asMap().entries.map((entry) => _buildMessageBubble(entry.value, entry.key)),
+                ..._messages.asMap().entries.map(
+                    (entry) => _buildMessageBubble(entry.value, entry.key)),
 
                 // Bouncing/Analyzing Loading State
                 if (_isTyping)
                   Padding(
-                    padding: EdgeInsets.only(bottom: 20),
+                    padding: const EdgeInsets.only(bottom: 20),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 18, vertical: 14),
                           decoration: BoxDecoration(
                             color: Theme.of(context).colorScheme.surface,
@@ -440,7 +435,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              SizedBox(
+                              const SizedBox(
                                 width: 12,
                                 height: 12,
                                 child: CircularProgressIndicator(
@@ -449,7 +444,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                                       Color(0xFFFFC229)),
                                 ),
                               ),
-                              SizedBox(width: 12),
+                              const SizedBox(width: 12),
                               Text(
                                 'Assistant is typing...',
                                 style: TextStyle(
@@ -458,7 +453,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                                       .onSurface
                                       .withOpacity(0.5),
                                   fontSize: 14,
-                               ),
+                                ),
                               ),
                             ],
                           ),
@@ -469,7 +464,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
                 // Quick Questions Section (matches requested image layout perfectly!)
                 if (_showQuickQuestions) ...[
-                  SizedBox(height: 12),
+                  const SizedBox(height: 12),
                   Text(
                     'Quick questions:',
                     style: TextStyle(
@@ -481,14 +476,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   ..._quickQuestions.map((question) => Padding(
-                        padding: EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.only(bottom: 14),
                         child: GestureDetector(
                           onTap: () => _handleSubmitted(question),
                           child: Container(
                             width: double.infinity,
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                                 vertical: 20, horizontal: 24),
                             decoration: BoxDecoration(
                               color: Theme.of(context).colorScheme.surface,
@@ -559,23 +554,23 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                                   .withOpacity(0.3),
                               fontSize: 15),
                           contentPadding:
-                              EdgeInsets.symmetric(vertical: 14),
+                              const EdgeInsets.symmetric(vertical: 14),
                           border: InputBorder.none,
                         ),
                         onSubmitted: (value) => _handleSubmitted(value),
                       ),
                     ),
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   GestureDetector(
                     onTap: () => _handleSubmitted(_textController.text),
                     child: Container(
-                      padding: EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Color(0xFFFFC229), // Gold send button
+                        color: const Color(0xFFFFC229), // Gold send button
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: Icon(
+                      child: const Icon(
                         Icons.send_rounded,
                         color: Colors.black,
                         size: 22,

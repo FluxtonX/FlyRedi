@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class ChooseResolutionView extends StatefulWidget {
-  final VoidCallback onContinue;
+  // Changed: callback now carries the selected option ID
+  final void Function(int selectedOption) onContinue;
 
   const ChooseResolutionView({
     super.key,
@@ -14,7 +15,8 @@ class ChooseResolutionView extends StatefulWidget {
 }
 
 class _ChooseResolutionViewState extends State<ChooseResolutionView> {
-  int _selectedOption = 3; // Refund + Compensation is selected by default
+  // Bug fix: no default selection — passenger must explicitly choose
+  int? _selectedOption;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +77,7 @@ class _ChooseResolutionViewState extends State<ChooseResolutionView> {
 
         SizedBox(height: 24),
 
-        // Why We Recommend Section (Only visible or relevant to option 3)
+        // Context card — shown when option 3 is selected
         if (_selectedOption == 3) ...[
           Container(
             padding: EdgeInsets.all(22),
@@ -99,7 +101,43 @@ class _ChooseResolutionViewState extends State<ChooseResolutionView> {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  "This option maximizes your compensation under NCAA regulations. You'll receive both your full ticket refund and the legally mandated compensation for flight cancellation.",
+                  "This option maximizes your compensation. You'll receive both your full ticket refund and the legally mandated compensation for flight cancellation.",
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                    fontSize: 13,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 32),
+        ],
+        // Context card — shown when Rebooking is selected
+        if (_selectedOption == 2) ...[
+          Container(
+            padding: EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: const Color(0xFF10B981).withOpacity(0.4),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'What to Expect',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'A formal rebooking request will be sent to the airline. They are required to place you on the next available flight to your destination at no additional cost.',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
                     fontSize: 13,
@@ -112,21 +150,27 @@ class _ChooseResolutionViewState extends State<ChooseResolutionView> {
           SizedBox(height: 32),
         ],
 
-        // Bottom Button
+        // Bottom Button — disabled until user selects an option
         GestureDetector(
-          onTap: widget.onContinue,
+          onTap: _selectedOption != null
+              ? () => widget.onContinue(_selectedOption!)
+              : null,
           child: Container(
             width: double.infinity,
-            padding: EdgeInsets.symmetric(vertical: 18),
+            padding: const EdgeInsets.symmetric(vertical: 18),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFC229), // Yellow button
+              color: _selectedOption != null
+                  ? const Color(0xFFFFC229)
+                  : Theme.of(context).colorScheme.onSurface.withOpacity(0.12),
               borderRadius: BorderRadius.circular(16),
             ),
             alignment: Alignment.center,
             child: Text(
-              'Continue',
+              _selectedOption == null ? 'Select an option to continue' : 'Continue',
               style: TextStyle(
-                color: Colors.black,
+                color: _selectedOption != null
+                    ? Colors.black
+                    : Theme.of(context).colorScheme.onSurface.withOpacity(0.38),
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
               ),
@@ -149,7 +193,7 @@ class _ChooseResolutionViewState extends State<ChooseResolutionView> {
     required Color iconColor,
     bool isRecommended = false,
   }) {
-    final isSelected = _selectedOption == optionId;
+    final isSelected = _selectedOption != null && _selectedOption == optionId;
     final activeYellow = const Color(0xFFFFC229);
 
     return GestureDetector(

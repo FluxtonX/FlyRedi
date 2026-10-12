@@ -157,6 +157,34 @@ class TripsProvider extends ChangeNotifier {
     }
   }
 
+  // ── Update Trip Status ──────────────────────────────────────────────────────
+
+  Future<void> updateTripStatus(String tripId, String status,
+      {int? delayMinutes}) async {
+    if (_uid == null) return;
+
+    try {
+      await _repository.updateTripStatus(_uid!, tripId, status,
+          delayMinutes: delayMinutes);
+      await loadTrips();
+      AppLogger.provider('TripsProvider', 'status $tripId → $status');
+    } catch (e) {
+      AppLogger.error('TripsProvider.updateTripStatus', e);
+    }
+  }
+
+  Future<bool> dismissTripResolution(String tripId) async {
+    if (_uid == null) return false;
+    try {
+      await _repository.dismissTripResolution(_uid!, tripId);
+      await loadTrips();
+      return true;
+    } catch (e) {
+      AppLogger.error('TripsProvider.dismissTripResolution', e);
+      return false;
+    }
+  }
+
   // ── Helpers ────────────────────────────────────────────────────────────────
 
   void clearError() {

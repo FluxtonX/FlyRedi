@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/constants/firestore_constants.dart';
@@ -14,7 +13,7 @@ class TripRepositoryImpl implements ITripRepository {
 
   TripRepositoryImpl({
     FirebaseFirestore? db,
-  })  : _db = db ?? FirebaseFirestore.instance;
+  }) : _db = db ?? FirebaseFirestore.instance;
 
   // ── Fetch Trips ────────────────────────────────────────────────────────────
 
@@ -22,7 +21,8 @@ class TripRepositoryImpl implements ITripRepository {
   Future<List<TripModel>> fetchUserTrips({String? uid}) async {
     if (uid == null) return [];
 
-    AppLogger.firestore('QUERY', '${FirestoreConstants.usersCollection}/$uid/${FirestoreConstants.tripsCollection}');
+    AppLogger.firestore('QUERY',
+        '${FirestoreConstants.usersCollection}/$uid/${FirestoreConstants.tripsCollection}');
 
     final snap = await _db
         .collection(FirestoreConstants.usersCollection)
@@ -56,7 +56,8 @@ class TripRepositoryImpl implements ITripRepository {
     );
 
     return FlightLookupResult(
-      flightNumber: status.flightNumber.isNotEmpty ? status.flightNumber : flightNumber,
+      flightNumber:
+          status.flightNumber.isNotEmpty ? status.flightNumber : flightNumber,
       flightDate: status.flightDate,
       status: status.status,
       origin: status.departure.iata,
@@ -67,7 +68,7 @@ class TripRepositoryImpl implements ITripRepository {
       departureScheduled: status.departure.scheduled,
       arrivalScheduled: status.arrival.scheduled,
       departureDelay: status.delayMinutes,
-      arrivalDelay: 0,
+      arrivalDelay: status.arrival.delay ?? 0,
     );
   }
 
@@ -103,7 +104,8 @@ class TripRepositoryImpl implements ITripRepository {
       FirestoreConstants.fieldUpdatedAt: FieldValue.serverTimestamp(),
     };
 
-    AppLogger.firestore('CREATE', '${FirestoreConstants.usersCollection}/$uid/${FirestoreConstants.tripsCollection}');
+    AppLogger.firestore('CREATE',
+        '${FirestoreConstants.usersCollection}/$uid/${FirestoreConstants.tripsCollection}');
 
     final docRef = await _db
         .collection(FirestoreConstants.usersCollection)
@@ -120,7 +122,8 @@ class TripRepositoryImpl implements ITripRepository {
 
   @override
   Future<void> deleteTrip(String uid, String tripId) async {
-    AppLogger.firestore('DELETE', '${FirestoreConstants.usersCollection}/$uid/${FirestoreConstants.tripsCollection}/$tripId');
+    AppLogger.firestore('DELETE',
+        '${FirestoreConstants.usersCollection}/$uid/${FirestoreConstants.tripsCollection}/$tripId');
 
     await _db
         .collection(FirestoreConstants.usersCollection)
@@ -135,8 +138,10 @@ class TripRepositoryImpl implements ITripRepository {
   // ── Live Tracking ──────────────────────────────────────────────────────────
 
   @override
-  Future<void> setTripLiveTracking(String uid, String tripId, bool enabled) async {
-    AppLogger.firestore('UPDATE tracking', '${FirestoreConstants.usersCollection}/$uid/${FirestoreConstants.tripsCollection}/$tripId');
+  Future<void> setTripLiveTracking(
+      String uid, String tripId, bool enabled) async {
+    AppLogger.firestore('UPDATE tracking',
+        '${FirestoreConstants.usersCollection}/$uid/${FirestoreConstants.tripsCollection}/$tripId');
 
     await _db
         .collection(FirestoreConstants.usersCollection)
@@ -145,6 +150,37 @@ class TripRepositoryImpl implements ITripRepository {
         .doc(tripId)
         .update({
       FirestoreConstants.fieldTrackingEnabled: enabled,
+      FirestoreConstants.fieldUpdatedAt: FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  Future<void> updateTripStatus(String uid, String tripId, String status,
+      {int? delayMinutes}) async {
+    AppLogger.firestore('UPDATE status',
+        '${FirestoreConstants.usersCollection}/$uid/${FirestoreConstants.tripsCollection}/$tripId');
+
+    await _db
+        .collection(FirestoreConstants.usersCollection)
+        .doc(uid)
+        .collection(FirestoreConstants.tripsCollection)
+        .doc(tripId)
+        .update({
+      'status': status,
+      if (delayMinutes != null) 'delayMinutes': delayMinutes,
+      FirestoreConstants.fieldUpdatedAt: FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  Future<void> dismissTripResolution(String uid, String tripId) async {
+    await _db
+        .collection(FirestoreConstants.usersCollection)
+        .doc(uid)
+        .collection(FirestoreConstants.tripsCollection)
+        .doc(tripId)
+        .update({
+      'resolutionDismissed': true,
       FirestoreConstants.fieldUpdatedAt: FieldValue.serverTimestamp(),
     });
   }

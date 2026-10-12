@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import '../models/alert_model.dart';
+import '../utils/aviation_law_resolver.dart';
 
 class PassengerRightsView extends StatefulWidget {
   final VoidCallback onContinue;
+  // Bug 2 fix: alert carries origin/destination so we can resolve the correct law
+  final AlertModel? alert;
 
   const PassengerRightsView({
     super.key,
     required this.onContinue,
+    this.alert,
   });
 
   @override
@@ -15,8 +20,39 @@ class PassengerRightsView extends StatefulWidget {
 class _PassengerRightsViewState extends State<PassengerRightsView> {
   int? _selectedOption; // No default selection
 
+  /// Parse origin/destination from the alert message or fall back to empty strings.
+  /// Alert messages often contain "(LOS → ABV)" style route info.
+  (String origin, String destination) _parseRoute() {
+    final alert = widget.alert;
+    if (alert == null) return ('', '');
+
+    // Try extracting from message parentheses e.g. "(FRA → ABV)"
+    final msg = alert.message;
+    final paren = RegExp(r'\(([^)]+)\)').firstMatch(msg);
+    if (paren != null) {
+      final inner = paren.group(1) ?? '';
+      // Support "→", "->", " to ", "-"
+      for (final sep in ['→', '->', ' to ', '-']) {
+        if (inner.contains(sep)) {
+          final parts = inner.split(sep);
+          if (parts.length >= 2) {
+            return (parts[0].trim(), parts[1].trim());
+          }
+        }
+      }
+    }
+    return ('', '');
+  }
+
   @override
   Widget build(BuildContext context) {
+    final (origin, destination) = _parseRoute();
+    final law = AviationLawResolver.resolveInfo(
+      origin: origin,
+      destination: destination,
+      flightCode: widget.alert?.flightCode ?? '',
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -29,15 +65,15 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        SizedBox(height: 6),
+        const SizedBox(height: 6),
         Text(
-          "You're protected under Nigerian aviation law",
+          "You're protected under ${law.displayName}",
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
             fontSize: 14,
           ),
         ),
-        SizedBox(height: 24),
+        const SizedBox(height: 24),
 
         // Legal Protection Card
         Container(
@@ -48,8 +84,8 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                const Color(0xFFB47C1C), // Warm bronze/peach
-                Theme.of(context).colorScheme.surface, // Dark blue/indigo
+                const Color(0xFFB47C1C),
+                Theme.of(context).colorScheme.surface,
               ],
             ),
             borderRadius: BorderRadius.circular(26),
@@ -71,7 +107,7 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
                 ),
                 child: const Icon(
                   Icons.shield_outlined,
-                  color: Color(0xFFFFC229), // Gold/yellow shield
+                  color: Color(0xFFFFC229),
                   size: 24,
                 ),
               ),
@@ -90,7 +126,7 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Your rights are enforced by the Nigerian Civil Aviation Authority (NCAA) and aligned with ICAO standards',
+                      law.protectionDescription,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                         fontSize: 13,
@@ -103,43 +139,47 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
             ],
           ),
         ),
-        SizedBox(height: 24),
+        const SizedBox(height: 24),
 
-        // Rights List
+        // Rights List — law-specific content
         _buildRightCard(
-          context, 
+          context,
           optionId: 1,
           title: 'Full Refund',
-          description: 'Get a complete refund of your ticket cost within 7-14 days',
-          regulation: 'NCAA Regulation Part 19.2.1',
+          description: law.fullRefundDescription,
+          regulation: law.refundRegulation,
           icon: Icons.description_outlined,
         ),
         _buildRightCard(
-          context, 
+          context,
           optionId: 2,
           title: 'Alternative Flight',
-          description: 'Free rebooking on the next available flight to your destination',
-          regulation: 'NCAA Regulation Part 19.2.2',
+          description: law.rebookingDescription,
+          regulation: law.rebookingRegulation,
           icon: Icons.description_outlined,
         ),
         _buildRightCard(
-          context, 
+          context,
           optionId: 3,
           title: 'Compensation',
-          description: '₦45,000 compensation for domestic flight cancellation',
-          regulation: 'NCAA Regulation Part 19.2.5',
+          description: law.law == AviationLaw.ncaa
+              ? '${law.cancellationShortHaul} compensation for flight cancellation'
+              : law.law == AviationLaw.eu261
+                  ? '${law.cancellationMediumHaul} for eligible EU/UK routes'
+                  : law.cancellationLongHaul,
+          regulation: law.compensationRegulation,
           icon: Icons.balance,
           isRecommended: true,
         ),
         _buildRightCard(
-          context, 
+          context,
           optionId: 4,
           title: 'Care & Assistance',
-          description: 'Meals, refreshments, and accommodation if overnight stay required',
-          regulation: 'NCAA Regulation Part 19.2.3',
+          description: law.careDescription,
+          regulation: law.careRegulation,
           icon: Icons.description_outlined,
         ),
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
 
         // Why This Matters Section
         Text(
@@ -150,16 +190,16 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        SizedBox(height: 12),
+        const SizedBox(height: 12),
         Text(
-          'Understanding your rights ensures you receive fair compensation and treatment. The NCAA requires airlines to comply with these regulations or face penalties.',
+          law.whyItMatters,
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
             fontSize: 13,
             height: 1.4,
           ),
         ),
-        SizedBox(height: 32),
+        const SizedBox(height: 32),
 
         // Bottom Button
         GestureDetector(
@@ -168,8 +208,8 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 18),
             decoration: BoxDecoration(
-              color: _selectedOption != null 
-                  ? const Color(0xFFFFC229) 
+              color: _selectedOption != null
+                  ? const Color(0xFFFFC229)
                   : Theme.of(context).colorScheme.onSurface.withOpacity(0.12),
               borderRadius: BorderRadius.circular(16),
             ),
@@ -177,8 +217,8 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
             child: Text(
               'I Understand, Continue',
               style: TextStyle(
-                color: _selectedOption != null 
-                    ? Colors.black 
+                color: _selectedOption != null
+                    ? Colors.black
                     : Theme.of(context).colorScheme.onSurface.withOpacity(0.38),
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
@@ -210,12 +250,14 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
         padding: const EdgeInsets.all(20),
         margin: const EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface, // Dark blue
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected 
-                ? const Color(0xFFFFC229) 
-                : (isRecommended ? const Color(0xFFFFC229).withOpacity(0.35) : Theme.of(context).colorScheme.onSurface.withOpacity(0.05)),
+            color: isSelected
+                ? const Color(0xFFFFC229)
+                : (isRecommended
+                    ? const Color(0xFFFFC229).withOpacity(0.35)
+                    : Theme.of(context).colorScheme.onSurface.withOpacity(0.05)),
             width: isSelected ? 2.0 : (isRecommended ? 1.5 : 1),
           ),
         ),
@@ -225,8 +267,8 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: isSelected 
-                    ? const Color(0xFFFFC229).withOpacity(0.2) 
+                color: isSelected
+                    ? const Color(0xFFFFC229).withOpacity(0.2)
                     : Theme.of(context).colorScheme.outline.withOpacity(0.5),
                 shape: BoxShape.circle,
               ),
@@ -260,8 +302,8 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
                       if (isSelected)
                         Container(
                           padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFC229),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFFFC229),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -312,11 +354,15 @@ class _PassengerRightsViewState extends State<PassengerRightsView> {
                         size: 12,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        regulation,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
-                          fontSize: 11,
+                      Flexible(
+                        child: Text(
+                          regulation,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                            fontSize: 11,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 import '../widgets/traveller_bottom_nav.dart';
-import 'send_complaint_screen.dart';
 import 'add_authorities_screen.dart';
 
 import '../models/alert_model.dart';
@@ -14,7 +13,13 @@ class EmailPreviewScreen extends StatefulWidget {
   final AlertModel? alert;
   final String? pregeneratedEmailBody;
 
-  const EmailPreviewScreen({super.key, this.alert, this.pregeneratedEmailBody});
+  final int? selectedResolutionOption;
+
+  const EmailPreviewScreen(
+      {super.key,
+      this.alert,
+      this.pregeneratedEmailBody,
+      this.selectedResolutionOption});
 
   @override
   State<EmailPreviewScreen> createState() => _EmailPreviewScreenState();
@@ -43,13 +48,14 @@ class _EmailPreviewScreenState extends State<EmailPreviewScreen> {
   void initState() {
     super.initState();
     final alert = widget.alert;
-    _airline =
-        alert != null && alert.airline.isNotEmpty ? alert.airline : 'Air Peace';
+    _airline = alert != null && alert.airline.isNotEmpty
+        ? alert.airline
+        : 'Airline unavailable';
     _flightCode = alert != null && alert.flightCode.isNotEmpty
         ? alert.flightCode
-        : 'W3 205';
+        : 'Flight unavailable';
 
-    _route = 'Lagos (LOS) → Abuja (ABV)';
+    _route = 'Route unavailable';
     if (alert != null &&
         alert.message.contains('(') &&
         alert.message.contains(')')) {
@@ -67,11 +73,11 @@ class _EmailPreviewScreenState extends State<EmailPreviewScreen> {
       }
     }
 
-    _dateStr = 'April 27, 2026';
-    _timeStr = '14:00 WAT';
-    if (alert != null && alert.createdAt.isNotEmpty) {
+    _dateStr = 'Flight date unavailable';
+    _timeStr = 'Departure time unavailable';
+    if (alert != null && (alert.flightDate ?? '').isNotEmpty) {
       try {
-        final dt = DateTime.parse(alert.createdAt).toLocal();
+        final dt = DateTime.parse(alert.flightDate!);
         final months = [
           'January',
           'February',
@@ -87,38 +93,36 @@ class _EmailPreviewScreenState extends State<EmailPreviewScreen> {
           'December'
         ];
         _dateStr = '${months[dt.month - 1]} ${dt.day}, ${dt.year}';
-        final hour = dt.hour.toString().padLeft(2, '0');
-        final minute = dt.minute.toString().padLeft(2, '0');
-        _timeStr = '$hour:$minute WAT';
       } catch (_) {}
     }
+
+    _timeStr = alert?.scheduledDeparture ?? 'Departure time unavailable';
 
     _issue = alert != null && alert.eventType.isNotEmpty
         ? alert.eventType
         : 'Flight Cancellation';
 
-    final isDelay = _issue.toLowerCase().contains('delay');
-    _ref = isDelay ? 'ABC456' : 'ABC123';
+    _ref = alert?.bookingReference ?? 'Not provided';
 
-    _refundText = isDelay
-        ? 'Delay care allowance (₦15,000)'
-        : 'Full refund of ticket fare (₦85,000)';
-    _compText = isDelay
-        ? 'Statutory compensation (₦30,000)'
-        : 'Statutory compensation (₦45,000)';
-    _totalText = isDelay ? 'Total Amount: ₦45,000' : 'Total Amount: ₦130,000';
+    final option = widget.selectedResolutionOption ?? 3;
+    _refundText = option == 2
+        ? 'Rebooking on the next available flight'
+        : 'Refund of verified ticket fare where applicable';
+    _compText =
+        option == 3 ? 'Compensation subject to eligibility verification' : '';
+    _totalText = 'Amount to be verified';
 
     final auth = context.read<AuthProvider>();
     final user = auth.user;
     _userName = user != null && user.displayName.isNotEmpty
         ? user.displayName
-        : 'Rahmat Ullah';
+        : 'Passenger name not provided';
     _userEmail = user != null && user.email.isNotEmpty
         ? user.email
-        : 'rahmat@skyrightz360.com';
+        : 'Email not provided';
     _userPhone = user != null && user.phoneNumber.isNotEmpty
         ? user.phoneNumber
-        : '+234 801 234 5678';
+        : 'Phone not provided';
 
     final emailBody = "Dear $_airline Customer Service,\n\n"
         "I am writing to formally lodge a complaint regarding the disruption of my flight and to request appropriate compensation as stipulated under Nigerian Civil Aviation Regulations (NCAA Part 19).\n\n"
@@ -409,13 +413,13 @@ $_userPhone
                             final flightCode =
                                 alert != null && alert.flightCode.isNotEmpty
                                     ? alert.flightCode
-                                    : 'W3 205';
+                                    : 'Flight unavailable';
 
                             String dateStr = '27 Apr 2026';
-                            if (alert != null && alert.createdAt.isNotEmpty) {
+                            if (alert != null &&
+                                (alert.flightDate ?? '').isNotEmpty) {
                               try {
-                                final dt =
-                                    DateTime.parse(alert.createdAt).toLocal();
+                                final dt = DateTime.parse(alert.flightDate!);
                                 final monthsAbbr = [
                                   'Jan',
                                   'Feb',
@@ -721,12 +725,12 @@ $_userPhone
                 final alert = widget.alert;
                 final flightCode = alert != null && alert.flightCode.isNotEmpty
                     ? alert.flightCode
-                    : 'W3 205';
+                    : 'Flight unavailable';
 
                 String dateStr = '27 Apr 2026';
-                if (alert != null && alert.createdAt.isNotEmpty) {
+                if (alert != null && (alert.flightDate ?? '').isNotEmpty) {
                   try {
-                    final dt = DateTime.parse(alert.createdAt).toLocal();
+                    final dt = DateTime.parse(alert.flightDate!);
                     final monthsAbbr = [
                       'Jan',
                       'Feb',

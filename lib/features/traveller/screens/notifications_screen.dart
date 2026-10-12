@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
 import '../models/alert_model.dart';
+import '../utils/disruption_context.dart';
+import '../presentation/providers/trips_provider.dart';
 import '../presentation/providers/alert_provider.dart';
 import '../widgets/traveller_bottom_nav.dart';
 import '../widgets/notification_card.dart';
@@ -16,9 +17,16 @@ class NotificationsScreen extends StatefulWidget {
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
   int _selectedTab = 0; // 0: Alerts, 1: New & Updates
-  int _selectedFilterIndex = 0; // 0: All, 1: Critical, 2: High, 3: Medium, 4: Low
+  int _selectedFilterIndex =
+      0; // 0: All, 1: Critical, 2: High, 3: Medium, 4: Low
 
-  final List<String> _filters = const ['All', 'Critical', 'High', 'Medium', 'Low'];
+  final List<String> _filters = const [
+    'All',
+    'Critical',
+    'High',
+    'Medium',
+    'Low'
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -29,11 +37,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       body: SafeArea(
         child: isLoading
-            ? const Center(child: CircularProgressIndicator(color: Color(0xFFFFC229)))
+            ? const Center(
+                child: CircularProgressIndicator(color: Color(0xFFFFC229)))
             : errorMessage != null && alertProvider.alerts.isEmpty
                 ? _buildErrorState(errorMessage)
                 : SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -93,7 +103,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       children: [
         IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), size: 24),
+          icon: Icon(Icons.arrow_back,
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              size: 24),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),
         ),
@@ -114,7 +126,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Text(
                 'Real-time disruption detection and\nmonitoring',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
                   fontSize: 14,
                   height: 1.4,
                 ),
@@ -135,8 +148,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildStatCards(AlertProvider alertProvider) {
-    int countBySeverity(String severity) =>
-        alertProvider.alerts.where((a) => a.priority.toUpperCase() == severity.toUpperCase()).length;
+    int countBySeverity(String severity) => alertProvider.alerts
+        .where((a) => a.priority.toUpperCase() == severity.toUpperCase())
+        .length;
 
     return Row(
       children: [
@@ -193,7 +207,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           const SizedBox(height: 6),
           Text(
             label,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54), fontSize: 12),
+            style: TextStyle(
+                color:
+                    Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                fontSize: 12),
           ),
         ],
       ),
@@ -208,7 +225,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.05)),
+        border: Border.all(
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.05)),
       ),
       child: Row(
         children: [
@@ -228,14 +246,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   children: [
                     Icon(
                       Icons.notifications_none,
-                      color: _selectedTab == 0 ? Colors.white : Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                      color: _selectedTab == 0
+                          ? Colors.white
+                          : Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.54),
                       size: 16,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       'Alerts',
                       style: TextStyle(
-                        color: _selectedTab == 0 ? Colors.white : Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                        color: _selectedTab == 0
+                            ? Colors.white
+                            : Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withOpacity(0.54),
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),
@@ -279,7 +307,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 child: Text(
                   'New & Updates',
                   style: TextStyle(
-                    color: _selectedTab == 1 ? Colors.white : Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                    color: _selectedTab == 1
+                        ? Colors.white
+                        : Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.54),
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -308,20 +341,26 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             return GestureDetector(
               onTap: () => setState(() => _selectedFilterIndex = index),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                 margin: const EdgeInsets.symmetric(horizontal: 2),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? const Color(0xFF1D4ED8)
-                      : Colors.transparent,
+                  color:
+                      isSelected ? const Color(0xFF1D4ED8) : Colors.transparent,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   _filters[index],
                   style: TextStyle(
-                    color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                    color: isSelected
+                        ? Colors.white
+                        : Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.54),
                     fontSize: 13,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    fontWeight:
+                        isSelected ? FontWeight.bold : FontWeight.normal,
                   ),
                 ),
               ),
@@ -344,7 +383,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             SnackBar(
               content: Text(
                 'Demo feature: Alert added locally in Firestore console.',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.bold),
               ),
               backgroundColor: Theme.of(context).colorScheme.surface,
               behavior: SnackBarBehavior.floating,
@@ -355,7 +396,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
           );
         },
-        icon: const Icon(Icons.bug_report_outlined, color: Color(0xFFFFC229), size: 18),
+        icon: const Icon(Icons.bug_report_outlined,
+            color: Color(0xFFFFC229), size: 18),
         label: const Text(
           'Publish New Update',
           style: TextStyle(
@@ -367,7 +409,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 16),
           side: const BorderSide(color: Color(0xFFFFC229), width: 1.2),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         ),
       ),
     );
@@ -378,7 +421,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       return _buildEmptyState('No updates yet');
     }
 
-    final filtered = alertProvider.getByPriority(_filters[_selectedFilterIndex]);
+    final filtered =
+        alertProvider.getByPriority(_filters[_selectedFilterIndex]);
     if (filtered.isEmpty) {
       return _buildEmptyState('No alerts yet');
     }
@@ -422,7 +466,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: const [
-            Icon(Icons.delete_outline_rounded, color: Color(0xFFE11D48), size: 22),
+            Icon(Icons.delete_outline_rounded,
+                color: Color(0xFFE11D48), size: 22),
             SizedBox(width: 10),
             Text(
               'Delete Notification',
@@ -443,10 +488,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: Text(
               'Cancel',
               style: TextStyle(
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withOpacity(0.54),
+                color:
+                    Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
               ),
             ),
           ),
@@ -527,14 +570,22 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           issueTitle: alert.eventType,
           issueDescription: alert.message,
           rightsDescription: _getRightsText(alert.priority, alert.eventType),
-          onMarkRead: alert.isRead
-              ? null
-              : () => alertProvider.markAsRead(alert.id),
+          onMarkRead:
+              alert.isRead ? null : () => alertProvider.markAsRead(alert.id),
           onStartResolution: () {
+            final matchingTrips = context
+                .read<TripsProvider>()
+                .trips
+                .where((t) => alertMatchesTrip(alert, t))
+                .toList();
+            final resolutionAlert = matchingTrips.length == 1
+                ? resolutionForTrip(matchingTrips.single, [alert])
+                : alert;
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => ResolutionWorkflowScreen(alert: alert),
+                builder: (context) =>
+                    ResolutionWorkflowScreen(alert: resolutionAlert),
               ),
             );
           },

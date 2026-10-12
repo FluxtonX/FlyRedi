@@ -1,7 +1,8 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:sky_rightz_360/core/constants/app_colors.dart';
 import '../../../../core/constants/countries_data.dart';
-import '../../../../core/constants/airlines_data.dart';
 import '../../../../core/widgets/searchable_bottom_sheet.dart';
 import '../widgets/traveller_bottom_nav.dart';
 
@@ -29,7 +30,8 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
     super.dispose();
   }
 
-  void _showCountrySelection(String title, Function(Map<String, String>) onSelected) {
+  void _showCountrySelection(
+      String title, Function(Map<String, String>) onSelected) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -43,12 +45,11 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
     );
   }
 
-
-
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: _passportExpiry ?? DateTime.now().add(const Duration(days: 365)),
+      initialDate:
+          _passportExpiry ?? DateTime.now().add(const Duration(days: 365)),
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 3650)),
       builder: (context, child) {
@@ -75,12 +76,12 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
+          icon: Icon(Icons.arrow_back,
+              color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Column(
@@ -94,7 +95,7 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 6),
+            const SizedBox(height: 6),
             Text(
               'IATA Timatic-grade AI — visa, transit, health &\npassport compliance.',
               style: TextStyle(
@@ -109,13 +110,13 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
         titleSpacing: 0,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Top Grid
             Container(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(24),
@@ -132,7 +133,7 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
                           subtitle: 'Real-time eligibility',
                         ),
                       ),
-                      SizedBox(width: 16),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: _buildGridItem(
                           icon: Icons.flight_takeoff,
@@ -142,7 +143,7 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 24),
+                  const SizedBox(height: 24),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -153,7 +154,7 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
                           subtitle: 'Return ticket check',
                         ),
                       ),
-                      SizedBox(width: 16),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: _buildGridItem(
                           icon: Icons.description_outlined,
@@ -167,61 +168,62 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
               ),
             ),
 
-            SizedBox(height: 24),
-
+            const SizedBox(height: 24),
 
             // TRIP DETAILS SECTION
             _buildSectionTitle('TRIP DETAILS'),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             _buildDropdownField(
               label: 'NATIONALITY',
               hint: 'Select country',
               icon: Icons.language,
               value: _nationality?['name'],
-              onTap: () => _showCountrySelection('Select Nationality', (val) => setState(() => _nationality = val)),
+              onTap: () => _showCountrySelection('Select Nationality',
+                  (val) => setState(() => _nationality = val)),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             _buildDropdownField(
               label: 'COUNTRY OF RESIDENCE',
               hint: 'Where you live',
               icon: Icons.location_on_outlined,
               value: _residence?['name'],
-              onTap: () => _showCountrySelection('Select Residence', (val) => setState(() => _residence = val)),
+              onTap: () => _showCountrySelection('Select Residence',
+                  (val) => setState(() => _residence = val)),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             _buildDropdownField(
               label: 'DESTINATION',
               hint: 'Final destination',
               icon: Icons.location_on_outlined,
               value: _destination?['name'],
-              onTap: () => _showCountrySelection('Select Destination', (val) => setState(() => _destination = val)),
+              onTap: () => _showCountrySelection('Select Destination',
+                  (val) => setState(() => _destination = val)),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             _buildDropdownField(
               label: 'PASSPORT EXPIRY',
               hint: 'MM/YYYY',
               icon: Icons.calendar_today_outlined,
-              value: _passportExpiry != null 
+              value: _passportExpiry != null
                   ? "${_passportExpiry!.month.toString().padLeft(2, '0')}/${_passportExpiry!.year}"
                   : null,
               onTap: () => _selectDate(context),
             ),
 
-
-            SizedBox(height: 32),
+            const SizedBox(height: 32),
 
             // EXISTING DOCUMENTS SECTION
             _buildSectionTitle('EXISTING DOCUMENTS'),
-            SizedBox(height: 16),
-            _buildSwitchRow('Has return ticket', _hasReturnTicket, (val) => setState(() => _hasReturnTicket = val)),
+            const SizedBox(height: 16),
+            _buildSwitchRow('Has return ticket', _hasReturnTicket,
+                (val) => setState(() => _hasReturnTicket = val)),
 
-            SizedBox(height: 12),
-            _buildSwitchRow('Already has visa', _alreadyHasVisa, (val) => setState(() => _alreadyHasVisa = val)),
+            const SizedBox(height: 12),
+            _buildSwitchRow('Already has visa', _alreadyHasVisa,
+                (val) => setState(() => _alreadyHasVisa = val)),
 
-
-
-            SizedBox(height: 40),
+            const SizedBox(height: 40),
 
             // Run Check Button
             GestureDetector(
@@ -231,23 +233,28 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
                       if (_nationality == null || _destination == null) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Row(
+                            content: const Row(
                               children: [
-                                Icon(Icons.error_outline_rounded, color: Color(0xFFE11D48), size: 20),
+                                Icon(Icons.error_outline_rounded,
+                                    color: Color(0xFFE11D48), size: 20),
                                 SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     'Please fill in Nationality and Destination.',
-                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                    style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14),
                                   ),
                                 ),
                               ],
                             ),
-                            backgroundColor: Color(0xFF1E293B),
+                            backgroundColor: const Color(0xFF1E293B),
                             behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12)),
                             elevation: 6,
-                            margin: EdgeInsets.all(16),
+                            margin: const EdgeInsets.all(16),
                           ),
                         );
                         return;
@@ -266,10 +273,12 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
                         showDialog(
                           context: context,
                           builder: (context) => Dialog(
-                            backgroundColor: Theme.of(context).colorScheme.surface,
+                            backgroundColor:
+                                Theme.of(context).colorScheme.surface,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(28),
-                              side: BorderSide(color: Theme.of(context).colorScheme.outline),
+                              side: BorderSide(
+                                  color: Theme.of(context).colorScheme.outline),
                             ),
                             child: Padding(
                               padding: const EdgeInsets.all(28),
@@ -277,31 +286,57 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Container(
-                                    padding: EdgeInsets.all(16),
-                                    decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, shape: BoxShape.circle),
-                                    child: Icon(Icons.check_circle_outline, color: Color(0xFF10B981), size: 48),
+                                    padding: const EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .surface,
+                                        shape: BoxShape.circle),
+                                    child: const Icon(
+                                        Icons.check_circle_outline,
+                                        color: Color(0xFF10B981),
+                                        size: 48),
                                   ),
-                                  SizedBox(height: 24),
+                                  const SizedBox(height: 24),
                                   Text(
                                     'BorderReady™ Check Complete',
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 20, fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold),
                                   ),
-                                  SizedBox(height: 10),
+                                  const SizedBox(height: 10),
                                   Text(
                                     'You have the required documents to travel to ${_destination!['name']}. Have a safe flight!',
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5), fontSize: 13, height: 1.45),
+                                    style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withOpacity(0.5),
+                                        fontSize: 13,
+                                        height: 1.45),
                                   ),
-                                  SizedBox(height: 28),
+                                  const SizedBox(height: 28),
                                   GestureDetector(
                                     onTap: () => Navigator.pop(context),
                                     child: Container(
                                       width: double.infinity,
-                                      padding: EdgeInsets.symmetric(vertical: 14),
-                                      decoration: BoxDecoration(color: Color(0xFFFFC229), borderRadius: BorderRadius.circular(14)),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 14),
+                                      decoration: BoxDecoration(
+                                          color: const Color(0xFFFFC229),
+                                          borderRadius:
+                                              BorderRadius.circular(14)),
                                       alignment: Alignment.center,
-                                      child: Text('Done', style: TextStyle(color: Colors.black, fontSize: 15, fontWeight: FontWeight.bold)),
+                                      child: const Text('Done',
+                                          style: TextStyle(
+                                              color: Colors.black,
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.bold)),
                                     ),
                                   ),
                                 ],
@@ -313,14 +348,16 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
                     },
               child: Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 18),
+                padding: const EdgeInsets.symmetric(vertical: 18),
                 decoration: BoxDecoration(
-                  color: _isChecking ? Theme.of(context).colorScheme.surface : const Color(0xFFFFC229),
+                  color: _isChecking
+                      ? Theme.of(context).colorScheme.surface
+                      : const Color(0xFFFFC229),
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     if (!_isChecking)
                       BoxShadow(
-                        color: Color(0xFFFFC229).withOpacity(0.2),
+                        color: const Color(0xFFFFC229).withOpacity(0.2),
                         blurRadius: 20,
                         offset: const Offset(0, 4),
                       ),
@@ -333,18 +370,25 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
                       SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.onSurface)),
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                Theme.of(context).colorScheme.onSurface)),
                       )
                     else ...[
-                      Icon(Icons.search, color: Colors.black, size: 20),
-                      SizedBox(width: 8),
-                      Text('Run BorderReady™ Check', style: TextStyle(color: Colors.black, fontSize: 16, fontWeight: FontWeight.bold)),
+                      const Icon(Icons.search, color: Colors.black, size: 20),
+                      const SizedBox(width: 8),
+                      const Text('Run BorderReady™ Check',
+                          style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold)),
                     ],
                   ],
                 ),
               ),
             ),
-            SizedBox(height: 32),
+            const SizedBox(height: 32),
           ],
         ),
       ),
@@ -352,12 +396,15 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
     );
   }
 
-  Widget _buildGridItem({required IconData icon, required String title, required String subtitle}) {
+  Widget _buildGridItem(
+      {required IconData icon,
+      required String title,
+      required String subtitle}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: const Color(0xFF3B82F6), size: 22), 
-        SizedBox(height: 12),
+        Icon(icon, color: const Color(0xFF3B82F6), size: 22),
+        const SizedBox(height: 12),
         Text(
           title,
           style: TextStyle(
@@ -366,7 +413,7 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        SizedBox(height: 4),
+        const SizedBox(height: 4),
         Text(
           subtitle,
           style: TextStyle(
@@ -409,30 +456,44 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
             letterSpacing: 0.5,
           ),
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         GestureDetector(
           onTap: onTap,
           child: Container(
             width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
               children: [
-                Icon(icon, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54), size: 20),
-                SizedBox(width: 16),
+                Icon(icon,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.54),
+                    size: 20),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Text(
                     value ?? hint,
                     style: TextStyle(
-                      color: value != null ? Colors.white : Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                      color: value != null
+                          ? Colors.white
+                          : Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.3),
                       fontSize: 14,
                     ),
                   ),
                 ),
-                Icon(Icons.arrow_drop_down, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54)),
+                Icon(Icons.arrow_drop_down,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.54)),
               ],
             ),
           ),
@@ -441,120 +502,10 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
     );
   }
 
-  Widget _buildMultiSelectDropdownField({
-    required String label,
-    required String hint,
-    required IconData icon,
-    required List<Map<String, String>> selectedItems,
-    required VoidCallback onTap,
-    required Function(Map<String, String>) onRemove,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.5,
-          ),
-        ),
-        SizedBox(height: 8),
-        GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Icon(icon, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54), size: 20),
-                SizedBox(width: 16),
-                Expanded(
-                  child: selectedItems.isEmpty
-                      ? Text(
-                          hint,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
-                            fontSize: 14,
-                          ),
-                        )
-                      : Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: selectedItems.map((item) {
-                            return Chip(
-                              label: Text(
-                                item['name'] ?? '',
-                                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12),
-                              ),
-                              backgroundColor: Theme.of(context).colorScheme.surface,
-                              deleteIconColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
-                              onDeleted: () => onRemove(item),
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            );
-                          }).toList(),
-                        ),
-                ),
-                Icon(Icons.arrow_drop_down, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54)),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTextField({
-    required String label,
-    required String hint,
-    required IconData icon,
-    TextEditingController? controller,
-    TextInputType? keyboardType,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.5,
-          ),
-        ),
-        SizedBox(height: 8),
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: TextFormField(
-            controller: controller,
-            keyboardType: keyboardType,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14),
-            decoration: InputDecoration(
-              icon: Icon(icon, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54), size: 20),
-              hintText: hint,
-              hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3), fontSize: 14),
-              border: InputBorder.none,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSwitchRow(String label, bool value, ValueChanged<bool> onChanged, {Color? activeColor, Color? activeTrackColor}) {
+  Widget _buildSwitchRow(String label, bool value, ValueChanged<bool> onChanged,
+      {Color? activeColor, Color? activeTrackColor}) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
@@ -573,13 +524,14 @@ class _BorderReadyScreenState extends State<BorderReadyScreen> {
             value: value,
             onChanged: onChanged,
             activeColor: activeColor ?? Theme.of(context).colorScheme.onSurface,
-            activeTrackColor: activeTrackColor ?? Theme.of(context).colorScheme.onSurface,
+            activeTrackColor:
+                activeTrackColor ?? Theme.of(context).colorScheme.onSurface,
             inactiveThumbColor: Theme.of(context).colorScheme.onSurface,
-            inactiveTrackColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
+            inactiveTrackColor:
+                Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
           ),
         ],
       ),
     );
   }
-
 }

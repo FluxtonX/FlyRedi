@@ -1,8 +1,6 @@
 // ignore_for_file: prefer_const_constructors
 
 import 'package:flutter/material.dart';
-import '../screens/resolve_dashboard_screen.dart';
-import '../screens/ai_assistant_screen.dart';
 
 class RecommendedActionsCard extends StatelessWidget {
   final bool isEmpty;

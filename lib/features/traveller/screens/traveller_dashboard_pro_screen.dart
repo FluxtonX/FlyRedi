@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 import '../widgets/dashboard_header.dart';
 import '../widgets/add_flight_card.dart';
-import '../widgets/monthly_usage_card.dart';
 import '../widgets/traveler_pro_active_card.dart';
 import 'subscription_screen.dart';
 import '../widgets/sentinel_monitoring_section.dart';
@@ -12,17 +10,13 @@ import '../widgets/border_ready_section.dart';
 import '../widgets/recommended_actions_card.dart';
 import '../widgets/active_issues_section.dart';
 import '../widgets/traveller_bottom_nav.dart';
-import '../widgets/dashboard_activity_list.dart';
-import '../widgets/dashboard_notifications_section.dart';
 import '../widgets/upgrade_to_pro_dialog.dart';
 import '../widgets/skeleton_box.dart';
 import '../presentation/providers/trips_provider.dart';
 import '../presentation/providers/alert_provider.dart';
-import '../presentation/providers/claim_provider.dart';
 import '../presentation/providers/dashboard_provider.dart';
 import '../presentation/providers/profile_provider.dart';
 import '../utils/add_flight_navigation.dart';
-import 'plan_usage_screen.dart';
 import '../models/trip_model.dart';
 
 class TravellerDashboardProScreen extends StatefulWidget {

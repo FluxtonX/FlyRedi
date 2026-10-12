@@ -81,6 +81,23 @@ class ClaimProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> deleteClaim(String claimId) async {
+    if (_uid == null) return false;
+
+    try {
+      await _repository.deleteClaim(uid: _uid!, claimId: claimId);
+      _claims.removeWhere((c) => c.id == claimId);
+      _set(_claims.isEmpty ? ClaimState.empty : ClaimState.success);
+      AppLogger.provider('ClaimProvider', 'claim deleted $claimId');
+      return true;
+    } catch (e) {
+      AppLogger.error('ClaimProvider.deleteClaim', e);
+      _errorMessage = ErrorHandler.handle(e);
+      _set(ClaimState.error);
+      return false;
+    }
+  }
+
   void clearError() {
     _errorMessage = null;
     notifyListeners();

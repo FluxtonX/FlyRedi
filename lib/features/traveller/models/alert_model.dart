@@ -10,6 +10,9 @@ class AlertModel {
   final String source;
   final String? guardId;
   final String createdAt;
+  final String? flightDate;
+  final String? scheduledDeparture;
+  final String? bookingReference;
 
   AlertModel({
     required this.id,
@@ -23,6 +26,9 @@ class AlertModel {
     required this.source,
     this.guardId,
     required this.createdAt,
+    this.flightDate,
+    this.scheduledDeparture,
+    this.bookingReference,
   });
 
   factory AlertModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +44,9 @@ class AlertModel {
       source: json['source'] ?? '',
       guardId: json['guardId'],
       createdAt: json['createdAt'] ?? '',
+      flightDate: json['flightDate'],
+      scheduledDeparture: json['scheduledDeparture'],
+      bookingReference: json['bookingReference'],
     );
   }
 

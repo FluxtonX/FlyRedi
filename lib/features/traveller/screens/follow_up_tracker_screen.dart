@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
 import '../widgets/traveller_bottom_nav.dart';
 import '../screens/flight_details_screen.dart';
 import 'traveller_tabs_screen.dart';

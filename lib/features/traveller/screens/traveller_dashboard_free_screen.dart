@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 import '../models/trip_model.dart';
 import '../widgets/dashboard_header.dart';
@@ -11,13 +10,11 @@ import '../widgets/border_ready_section.dart';
 import '../widgets/recommended_actions_card.dart';
 import '../widgets/active_issues_section.dart';
 import '../widgets/traveller_bottom_nav.dart';
-import '../widgets/dashboard_activity_list.dart';
 import '../widgets/dashboard_notifications_section.dart';
 import '../widgets/upgrade_to_pro_dialog.dart';
 import '../widgets/skeleton_box.dart';
 import '../presentation/providers/trips_provider.dart';
 import '../presentation/providers/alert_provider.dart';
-import '../presentation/providers/claim_provider.dart';
 import '../presentation/providers/dashboard_provider.dart';
 import '../presentation/providers/profile_provider.dart';
 import '../utils/add_flight_navigation.dart';
@@ -82,9 +79,12 @@ class _TravellerDashboardFreeScreenState
     final tripsProvider = context.read<TripsProvider>();
     final auth = context.read<AuthProvider>();
 
+    final activeMonitoredCount =
+        tripsProvider.trips.where((t) => t.isActiveMonitored).length;
+
     await openAddFlightWithLimit(
       context: context,
-      currentTrips: tripsProvider.trips.length,
+      currentTrips: activeMonitoredCount,
       hasUnlimitedFlights: auth.user?.hasUnlimitedFlightMonitoring ?? false,
       onReturn: () async {
         if (!mounted) return;
@@ -188,7 +188,8 @@ class _TravellerDashboardFreeScreenState
       );
     }
 
-    final usedFlights = stats?.flightsMonitored ?? trips.length;
+    final activeMonitoredTrips = trips.where((t) => t.isActiveMonitored).toList();
+    final usedFlights = activeMonitoredTrips.length;
     final maxFlights = isFree ? freeFlightLimit : (stats?.flightsMonitoredMax ?? freeFlightLimit);
     final usedClaims = stats?.claimsFiled ?? (summary?.casesCount ?? 0);
     final maxClaims = isFree ? 1 : (stats?.claimsFiledMax ?? 1);
@@ -238,7 +239,7 @@ class _TravellerDashboardFreeScreenState
             const SkeletonBox(height: 82, radius: 20)
           else
             AddFlightCard(
-              usedFlights: trips.length,
+              usedFlights: usedFlights,
               maxFlights: freeFlightLimit,
               onTap: _handleAddFlightTap,
             ),
@@ -249,8 +250,8 @@ class _TravellerDashboardFreeScreenState
             SentinelMonitoringSection(
               alertsCount: summary?.alertsCount ?? 0,
               delayRisk: (summary?.alertsCount ?? 0) > 0 ? '68%' : '12%',
-              monitoredCount: trips.where((t) => t.trackingEnabled).length,
-              activeTrip: trips.cast<TripModel?>().firstWhere((t) => t != null && t.trackingEnabled, orElse: () => null),
+              monitoredCount: usedFlights,
+              activeTrip: activeMonitoredTrips.isNotEmpty ? activeMonitoredTrips.first : null,
               onUpgrade: () async {
                 final upgraded = await showUpgradeToProDialog(context);
                 if (upgraded == true && mounted) {

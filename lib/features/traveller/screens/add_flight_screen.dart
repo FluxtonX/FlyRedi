@@ -330,8 +330,12 @@ class _AddFlightScreenState extends State<AddFlightScreen> {
                       final auth = context.read<AuthProvider>();
 
                       try {
+                        final activeMonitoredCount = tripsProvider.trips
+                            .where((t) => t.isActiveMonitored)
+                            .length;
+
                         if (!(auth.user?.hasUnlimitedFlightMonitoring ?? false) &&
-                            tripsProvider.trips.length >= freeFlightLimit) {
+                            activeMonitoredCount >= freeFlightLimit) {
                           if (!mounted) return;
                           showUpgradeToProDialog(context);
                           return;

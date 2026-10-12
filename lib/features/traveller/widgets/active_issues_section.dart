@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../screens/expenses_screen.dart';
 import '../screens/expense_tracker_screen.dart';
 import '../screens/pro_benefits_screen.dart';
-import '../screens/resolve_dashboard_screen.dart';
 import '../screens/trips_overview_screen.dart';
 
 class ActiveIssuesSection extends StatelessWidget {

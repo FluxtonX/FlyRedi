@@ -100,7 +100,8 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Could not open email app. Content copied to clipboard!'),
+                  content: Text(
+                      'Could not open email app. Content copied to clipboard!'),
                   backgroundColor: Color(0xFF1E293B),
                 ),
               );
@@ -135,7 +136,8 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Storage permission is required to save directly to Downloads!'),
+                    content: Text(
+                        'Storage permission is required to save directly to Downloads!'),
                     backgroundColor: Color(0xFF1E293B),
                   ),
                 );
@@ -150,50 +152,54 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
             downloadDir = await getApplicationDocumentsDirectory();
           }
 
-          if (downloadDir != null) {
-            final timestamp = DateTime.now().millisecondsSinceEpoch;
-            final pdfFile = File('${downloadDir.path}/NCAA_Flight_Complaint_$timestamp.pdf');
-            final txtFile = File('${downloadDir.path}/NCAA_Flight_Complaint_$timestamp.txt');
+          final timestamp = DateTime.now().millisecondsSinceEpoch;
+          final pdfFile =
+              File('${downloadDir.path}/NCAA_Flight_Complaint_$timestamp.pdf');
+          final txtFile =
+              File('${downloadDir.path}/NCAA_Flight_Complaint_$timestamp.txt');
 
-            // Write content to both files
-            await pdfFile.writeAsString(widget.emailBody);
-            await txtFile.writeAsString(widget.emailBody);
+          // Write content to both files
+          await pdfFile.writeAsString(widget.emailBody);
+          await txtFile.writeAsString(widget.emailBody);
 
-            if (mounted) {
-              showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  title: Row(
-                    children: const [
-                      Icon(Icons.check_circle, color: Color(0xFF10B981)),
-                      SizedBox(width: 10),
-                      Text('Saved to Storage!', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                  content: Text(
-                    Platform.isAndroid
-                        ? 'Files downloaded directly to your phone\'s "Downloads" folder:\n\n'
-                            '• NCAA_Flight_Complaint_$timestamp.pdf\n'
-                            '• NCAA_Flight_Complaint_$timestamp.txt\n\n'
-                            'Open your File Manager / Downloads app to view them.'
-                        : 'Files saved to your device. Open the iOS "Files" app and look under "On My iPhone" -> "Sky Rightz 360" to find:\n\n'
-                            '• NCAA_Flight_Complaint_$timestamp.pdf\n'
-                            '• NCAA_Flight_Complaint_$timestamp.txt',
-                    style: const TextStyle(fontSize: 14, height: 1.4),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('OK', style: TextStyle(color: Color(0xFFFFC229), fontWeight: FontWeight.bold)),
-                    ),
+          if (mounted) {
+            showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
+                title: const Row(
+                  children: [
+                    Icon(Icons.check_circle, color: Color(0xFF10B981)),
+                    SizedBox(width: 10),
+                    Text('Saved to Storage!',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                   ],
                 ),
-              );
-            }
-          } else {
-            throw Exception('Storage directory not available');
+                content: Text(
+                  Platform.isAndroid
+                      ? 'Files downloaded directly to your phone\'s "Downloads" folder:\n\n'
+                          '• NCAA_Flight_Complaint_$timestamp.pdf\n'
+                          '• NCAA_Flight_Complaint_$timestamp.txt\n\n'
+                          'Open your File Manager / Downloads app to view them.'
+                      : 'Files saved to your device. Open the iOS "Files" app and look under "On My iPhone" -> "Sky Rightz 360" to find:\n\n'
+                          '• NCAA_Flight_Complaint_$timestamp.pdf\n'
+                          '• NCAA_Flight_Complaint_$timestamp.txt',
+                  style: const TextStyle(fontSize: 14, height: 1.4),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('OK',
+                        style: TextStyle(
+                            color: Color(0xFFFFC229),
+                            fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            );
           }
         } catch (e) {
           if (mounted) {
@@ -214,7 +220,8 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Share failed. Content copied to clipboard instead!'),
+                content:
+                    Text('Share failed. Content copied to clipboard instead!'),
                 backgroundColor: Color(0xFF1E293B),
               ),
             );
@@ -263,7 +270,7 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 2),
+            const SizedBox(height: 2),
             Text(
               "Choose how you'd like to send your email",
               style: TextStyle(
@@ -278,18 +285,18 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
         titleSpacing: 0,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // "You Remain in Control" Warning/Info Card
             Container(
-              padding: EdgeInsets.all(18),
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: Color(0xFFFFC229).withOpacity(0.12),
+                  color: const Color(0xFFFFC229).withOpacity(0.12),
                 ),
               ),
               child: Column(
@@ -298,12 +305,12 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
                   Text(
                     'You Remain in Control',
                     style: TextStyle(
-                      color: Color(0xFFFFC229).withOpacity(0.9),
+                      color: const Color(0xFFFFC229).withOpacity(0.9),
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text(
                     "We don't send emails on your behalf. You'll send this complaint from your own email account, giving you full control and transparency.",
                     style: TextStyle(
@@ -319,7 +326,7 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
               ),
             ),
 
-            SizedBox(height: 24),
+            const SizedBox(height: 24),
 
             Text(
               'Send Options',
@@ -329,7 +336,7 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 14),
+            const SizedBox(height: 14),
 
             // Option 1: Open in Email App
             _buildOptionCard(
@@ -340,7 +347,7 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
                   'Your email app will open with the complaint pre-filled',
               recommended: true,
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
 
             // Option 2: Copy Email Content
             _buildOptionCard(
@@ -350,7 +357,7 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
               subtitle: 'Paste into your preferred email client manually',
               recommended: false,
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
 
             // Option 3: Download as PDF
             _buildOptionCard(
@@ -360,7 +367,7 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
               subtitle: 'Save for your records or print',
               recommended: false,
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
 
             // Option 4: Share
             _buildOptionCard(
@@ -371,7 +378,7 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
               recommended: false,
             ),
 
-            SizedBox(height: 24),
+            const SizedBox(height: 24),
 
             // Email Summary Card
             Container(
@@ -485,7 +492,7 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
         });
       },
       child: Container(
-        padding: EdgeInsets.all(18),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(18),
@@ -499,7 +506,7 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
         child: Row(
           children: [
             Container(
-              padding: EdgeInsets.all(10),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.outline,
                 shape: BoxShape.circle,
@@ -512,7 +519,7 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
                 size: 18,
               ),
             ),
-            SizedBox(width: 14),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -528,15 +535,15 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
                         ),
                       ),
                       if (recommended) ...[
-                        SizedBox(width: 6),
+                        const SizedBox(width: 6),
                         Container(
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Color(0xFFFFC229).withOpacity(0.12),
+                            color: const Color(0xFFFFC229).withOpacity(0.12),
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: Text(
+                          child: const Text(
                             'Recommended',
                             style: TextStyle(
                               color: Color(0xFFFFC229),
@@ -548,7 +555,7 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
                       ],
                     ],
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     subtitle,
                     style: TextStyle(
@@ -564,12 +571,12 @@ class _SendComplaintScreenState extends State<SendComplaintScreen> {
             ),
             if (isSelected)
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(0xFFFFC229),
                   shape: BoxShape.circle,
                 ),
-                padding: EdgeInsets.all(4),
-                child: Icon(
+                padding: const EdgeInsets.all(4),
+                child: const Icon(
                   Icons.check,
                   color: Colors.black,
                   size: 12,

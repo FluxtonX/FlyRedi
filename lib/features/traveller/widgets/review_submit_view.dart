@@ -7,25 +7,36 @@ class ReviewSubmitView extends StatelessWidget {
   final VoidCallback onSubmit;
   final AlertModel? alert;
 
+  /// The resolution option chosen by the passenger in Step 4:
+  /// 1 = Full Refund Only, 2 = Rebooking, 3 = Refund + Compensation
+  final int? selectedResolutionOption;
+
   const ReviewSubmitView({
     super.key,
     required this.onSubmit,
     this.alert,
+    this.selectedResolutionOption,
   });
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
-    final userEmail = user != null && user.email.isNotEmpty ? user.email : 'rahmat@skyrightz360.com';
-    final userPhone = user != null && user.phoneNumber.isNotEmpty ? user.phoneNumber : '+234 801 234 5678';
+    final userEmail = user != null && user.email.isNotEmpty
+        ? user.email
+        : 'Email not provided';
+    final userPhone = user != null && user.phoneNumber.isNotEmpty
+        ? user.phoneNumber
+        : 'Phone not provided';
 
     final flightCode = alert != null && alert!.flightCode.isNotEmpty
         ? alert!.flightCode
-        : 'W3 205';
+        : 'Flight unavailable';
 
-    String route = 'LOS → ABV';
-    if (alert != null && alert!.message.contains('(') && alert!.message.contains(')')) {
+    String route = 'Route unavailable';
+    if (alert != null &&
+        alert!.message.contains('(') &&
+        alert!.message.contains(')')) {
       final startIndex = alert!.message.indexOf('(');
       final endIndex = alert!.message.indexOf(')');
       if (endIndex > startIndex) {
@@ -36,13 +47,23 @@ class ReviewSubmitView extends StatelessWidget {
       }
     }
 
-    String dateStr = 'April 27, 2026';
-    if (alert != null && alert!.createdAt.isNotEmpty) {
+    String dateStr = 'Flight date unavailable';
+    if (alert != null && (alert!.flightDate ?? '').isNotEmpty) {
       try {
-        final dt = DateTime.parse(alert!.createdAt).toLocal();
+        final dt = DateTime.parse(alert!.flightDate!);
         final months = [
-          'January', 'February', 'March', 'April', 'May', 'June',
-          'July', 'August', 'September', 'October', 'November', 'December'
+          'January',
+          'February',
+          'March',
+          'April',
+          'May',
+          'June',
+          'July',
+          'August',
+          'September',
+          'October',
+          'November',
+          'December'
         ];
         dateStr = '${months[dt.month - 1]} ${dt.day}, ${dt.year}';
       } catch (_) {}
@@ -52,8 +73,26 @@ class ReviewSubmitView extends StatelessWidget {
         ? alert!.eventType
         : 'Flight Cancellation';
 
-    final isDelay = issue.toLowerCase().contains('delay');
-    final claimAmount = isDelay ? '₦45,000' : '₦130,000';
+    // Determine claim details based on user's explicit choice (default to option 3 only
+    // if no selection was made, which should not happen with the updated workflow)
+    final resOption = selectedResolutionOption ?? 3;
+    String claimAmount;
+    String claimType;
+    switch (resOption) {
+      case 1:
+        claimAmount = 'Ticket fare to be verified';
+        claimType = 'Full Refund';
+        break;
+      case 2:
+        claimAmount = 'No cost';
+        claimType = 'Rebooking Request';
+        break;
+      case 3:
+      default:
+        claimAmount = 'Subject to eligibility and fare verification';
+        claimType = 'Refund + Compensation';
+        break;
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,7 +129,8 @@ class ReviewSubmitView extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.24),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.24),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -114,9 +154,12 @@ class ReviewSubmitView extends StatelessWidget {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      "We've created your claim based on NCAA regulations",
+                      'Resolution type: $claimType',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.7),
                         fontSize: 13,
                       ),
                     ),
@@ -149,25 +192,36 @@ class ReviewSubmitView extends StatelessWidget {
           ),
           child: Column(
             children: [
-              _buildSummaryRow(context, 
+              _buildSummaryRow(
+                context,
+                icon: Icons.description_outlined,
+                label: 'Resolution Type',
+                value: claimType,
+              ),
+              _buildDivider(context),
+              _buildSummaryRow(
+                context,
                 icon: Icons.flight_takeoff,
                 label: 'Flight',
                 value: '$flightCode ($route)',
               ),
               _buildDivider(context),
-              _buildSummaryRow(context, 
+              _buildSummaryRow(
+                context,
                 icon: Icons.calendar_today_outlined,
                 label: 'Date',
                 value: dateStr,
               ),
               _buildDivider(context),
-              _buildSummaryRow(context, 
+              _buildSummaryRow(
+                context,
                 icon: Icons.description_outlined,
                 label: 'Issue',
                 value: issue,
               ),
               _buildDivider(context),
-              _buildSummaryRow(context, 
+              _buildSummaryRow(
+                context,
                 icon: Icons.attach_money,
                 label: 'Claim Amount',
                 value: claimAmount,
@@ -210,12 +264,14 @@ class ReviewSubmitView extends StatelessWidget {
           ),
           child: Column(
             children: [
-              _buildContactItem(context, 
+              _buildContactItem(
+                context,
                 icon: Icons.email_outlined,
                 text: userEmail,
               ),
               SizedBox(height: 14),
-              _buildContactItem(context, 
+              _buildContactItem(
+                context,
                 icon: Icons.phone_outlined,
                 text: userPhone,
               ),
@@ -271,7 +327,8 @@ class ReviewSubmitView extends StatelessWidget {
     );
   }
 
-  Widget _buildSummaryRow(BuildContext context, {
+  Widget _buildSummaryRow(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required String value,
@@ -287,7 +344,9 @@ class ReviewSubmitView extends StatelessWidget {
           ),
           child: Icon(
             icon,
-            color: isAmount ? const Color(0xFFFFC229) : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+            color: isAmount
+                ? const Color(0xFFFFC229)
+                : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             size: 16,
           ),
         ),
@@ -299,7 +358,8 @@ class ReviewSubmitView extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
                   fontSize: 12,
                 ),
               ),
@@ -307,7 +367,9 @@ class ReviewSubmitView extends StatelessWidget {
               Text(
                 value,
                 style: TextStyle(
-                  color: isAmount ? const Color(0xFFFFC229) : Theme.of(context).colorScheme.onSurface,
+                  color: isAmount
+                      ? const Color(0xFFFFC229)
+                      : Theme.of(context).colorScheme.onSurface,
                   fontSize: 15,
                   fontWeight: isAmount ? FontWeight.bold : FontWeight.w500,
                 ),
@@ -319,7 +381,8 @@ class ReviewSubmitView extends StatelessWidget {
     );
   }
 
-  Widget _buildContactItem(BuildContext context, {
+  Widget _buildContactItem(
+    BuildContext context, {
     required IconData icon,
     required String text,
   }) {

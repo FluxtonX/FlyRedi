@@ -18,6 +18,9 @@ abstract class ITripRepository {
     int stops,
     List<TripTimelineItem> timeline,
   });
+  Future<void> dismissTripResolution(String uid, String tripId);
   Future<void> deleteTrip(String uid, String tripId);
   Future<void> setTripLiveTracking(String uid, String tripId, bool enabled);
+  Future<void> updateTripStatus(String uid, String tripId, String status,
+      {int? delayMinutes});
 }

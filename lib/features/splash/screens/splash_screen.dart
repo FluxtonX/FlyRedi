@@ -28,6 +28,26 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(const Duration(seconds: 2));
     if (!mounted) return;
 
+    final authProvider = context.read<AuthProvider>();
+
+    // Ensure AuthProvider initialization has completed
+    if (!authProvider.isInitialized) {
+      int retries = 0;
+      while (!authProvider.isInitialized && retries < 15) {
+        await Future.delayed(const Duration(milliseconds: 200));
+        retries++;
+        if (!mounted) return;
+      }
+    }
+
+    // 1. If user is authenticated via Firebase Auth or cached profile -> go directly to home
+    if (authProvider.isAuthenticated) {
+      AppLogger.nav('SplashScreen → /home (authenticated)');
+      Navigator.pushReplacementNamed(context, AppRouter.home);
+      return;
+    }
+
+    // 2. If not authenticated, check onboarding status
     final hasSeenOnboarding = await _getLocalOnboardingStatus();
     if (!mounted) return;
 
@@ -37,15 +57,9 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
-    final authProvider = context.read<AuthProvider>();
-    if (!authProvider.isAuthenticated) {
-      AppLogger.nav('SplashScreen → /login (not authenticated)');
-      Navigator.pushReplacementNamed(context, AppRouter.login);
-      return;
-    }
-
-    AppLogger.nav('SplashScreen → /home (authenticated)');
-    Navigator.pushReplacementNamed(context, AppRouter.home);
+    // 3. Otherwise go to login screen
+    AppLogger.nav('SplashScreen → /login (not authenticated)');
+    Navigator.pushReplacementNamed(context, AppRouter.login);
   }
 
   Future<bool> _getLocalOnboardingStatus() async {

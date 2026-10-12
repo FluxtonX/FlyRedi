@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
-
-import '../../auth/data/models/user_profile.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 import '../presentation/providers/profile_provider.dart';
 

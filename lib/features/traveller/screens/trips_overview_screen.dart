@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sky_rightz_360/core/constants/app_colors.dart';
 import '../models/trip_model.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 import '../presentation/providers/trips_provider.dart';
@@ -11,6 +10,8 @@ import 'active_disruptions_screen.dart';
 import 'upcoming_trips_screen.dart';
 import 'border_ready_screen.dart';
 import 'sentinel_monitor_screen.dart';
+import '../presentation/providers/alert_provider.dart';
+import '../utils/risk_level_helper.dart';
 
 class TripsOverviewScreen extends StatefulWidget {
   final bool showBottomNav;
@@ -78,7 +79,9 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
             children: [
               Icon(
                 newStatus ? Icons.check_circle : Icons.info_outline,
-                color: newStatus ? const Color(0xFF10B981) : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                color: newStatus
+                    ? const Color(0xFF10B981)
+                    : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
               ),
               const SizedBox(width: 10),
               Text(
@@ -86,7 +89,8 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                     ? 'Sentinel™ Protection Enabled!'
                     : 'Sentinel™ Protection Disabled.',
                 style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold),
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -123,14 +127,20 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
           ),
           title: Text(
             'Delete this trip?',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold),
+            style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.bold),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text(
                 'Cancel',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                style: TextStyle(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.7)),
               ),
             ),
             TextButton(
@@ -216,7 +226,7 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
 
   String _timeLabel(String? isoLike, String fallback) {
     if (isoLike == null || isoLike.trim().isEmpty) return fallback;
-    
+
     String to12Hour(String hh, String mm) {
       int hour = int.parse(hh);
       String amPm = hour >= 12 ? 'PM' : 'AM';
@@ -226,18 +236,20 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
     }
 
     final isoMatch = RegExp(r'T(\d{2}):(\d{2})').firstMatch(isoLike);
-    if (isoMatch != null) return to12Hour(isoMatch.group(1)!, isoMatch.group(2)!);
-    
+    if (isoMatch != null)
+      return to12Hour(isoMatch.group(1)!, isoMatch.group(2)!);
+
     final plainMatch = RegExp(r'^(\d{2}):(\d{2})').firstMatch(isoLike.trim());
-    if (plainMatch != null) return to12Hour(plainMatch.group(1)!, plainMatch.group(2)!);
-    
+    if (plainMatch != null)
+      return to12Hour(plainMatch.group(1)!, plainMatch.group(2)!);
+
     return isoLike;
   }
 
   @override
   Widget build(BuildContext context) {
     final tripsProvider = context.watch<TripsProvider>();
-    final auth = context.watch<AuthProvider>();
+    context.watch<AuthProvider>();
 
     final isLoading = tripsProvider.isLoading && tripsProvider.trips.isEmpty;
 
@@ -251,7 +263,8 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
       );
     }
 
-    if (tripsProvider.state == TripsState.error && tripsProvider.trips.isEmpty) {
+    if (tripsProvider.state == TripsState.error &&
+        tripsProvider.trips.isEmpty) {
       return Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Center(
@@ -263,7 +276,8 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
               Text(
                 'Failed to load trips:\n${tripsProvider.errorMessage}',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                style:
+                    TextStyle(color: Theme.of(context).colorScheme.onSurface),
               ),
               const SizedBox(height: 24),
               ElevatedButton(
@@ -279,23 +293,32 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
       );
     }
 
+    final alertProvider = context.watch<AlertProvider>();
+
     final trips = tripsProvider.trips;
     final bool isEmpty = trips.isEmpty;
-    final int monitoredCount = trips.where((t) => t.trackingEnabled).length;
-    final int alertsCount = trips
-        .expand((t) => t.timeline)
-        .where((leg) => (leg.activeAlerts ?? 0) > 0)
-        .length;
-    final int upcomingCount = trips.length;
+    final int monitoredCount = trips.where((t) => t.isActiveMonitored).length;
+    final int alertsCount = alertProvider.alerts.length > 0
+        ? alertProvider.alerts.length
+        : trips
+            .expand((t) => t.timeline)
+            .where((leg) => (leg.activeAlerts ?? 0) > 0)
+            .length;
+    final List<TripModel> upcomingTrips =
+        trips.where((t) => !t.isFinished).toList();
+    final List<TripModel> historyTrips =
+        trips.where((t) => t.isFinished).toList();
+    final int upcomingCount = upcomingTrips.length;
 
     final List<TripModel> monitoredTrips =
-        trips.where((t) => t.trackingEnabled).toList();
+        trips.where((t) => t.isActiveMonitored).toList();
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 100),
+          padding:
+              const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 100),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -318,14 +341,18 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                       Text(
                         'Manage all your flights',
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.54),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.54),
                           fontSize: 13,
                         ),
                       ),
                     ],
                   ),
                   IconButton(
-                    icon: Icon(Icons.add, color: Theme.of(context).colorScheme.onSurface),
+                    icon: Icon(Icons.add,
+                        color: Theme.of(context).colorScheme.onSurface),
                     onPressed: _handleAddFlightTap,
                   ),
                 ],
@@ -422,7 +449,10 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                   child: Text(
                     'We have no sentinel activity',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withOpacity(0.4),
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -435,24 +465,52 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                   itemCount: monitoredTrips.length,
                   itemBuilder: (context, index) {
                     final trip = monitoredTrips[index];
-                    final firstLeg = trip.timeline.isNotEmpty ? trip.timeline.first : null;
-                    final origin = _tripLocationLabel(trip.origin, 'Origin not set');
-                    final destination = _tripLocationLabel(trip.destination, 'Destination not set');
-                    
+                    final firstLeg =
+                        trip.timeline.isNotEmpty ? trip.timeline.first : null;
+                    final origin =
+                        _tripLocationLabel(trip.origin, 'Origin not set');
+                    final destination = _tripLocationLabel(
+                        trip.destination, 'Destination not set');
+
+                    final flightCode = _tripFlightLabel(trip);
+                    final matchingAlerts = alertProvider.alerts
+                        .where((a) =>
+                            a.flightCode == trip.flightNumber ||
+                            a.flightCode == flightCode)
+                        .toList();
+                    final timelineAlertsCount = firstLeg?.activeAlerts ?? 0;
+                    final totalAlerts =
+                        matchingAlerts.length > timelineAlertsCount
+                            ? matchingAlerts.length
+                            : timelineAlertsCount;
+
+                    final dynamicRiskText = RiskLevelHelper.badgeText(
+                      trip,
+                      null,
+                      alertCount: totalAlerts,
+                    );
+                    final dynamicRiskColor = Color(RiskLevelHelper.colorValue(
+                      trip,
+                      null,
+                      alertCount: totalAlerts,
+                    ));
+
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12.0),
                       child: _buildProtectedFlightCard(
                         trip: trip,
-                        airlineCode: _tripFlightLabel(trip),
-                        risk: '${(firstLeg?.riskLevel ?? 'LOW').toUpperCase()} RISK',
-                        riskColor: _getRiskColor(firstLeg?.riskLevel),
+                        airlineCode: flightCode,
+                        risk: dynamicRiskText,
+                        riskColor: dynamicRiskColor,
                         from: origin,
                         fromTime: _timeLabel(firstLeg?.fromTime, 'Departure'),
                         to: destination,
                         toTime: _timeLabel(firstLeg?.toTime, 'Arrival'),
-                        statusText: trip.trackingEnabled ? 'ACTIVE' : trip.status.toUpperCase(),
+                        statusText: trip.trackingEnabled
+                            ? 'ACTIVE'
+                            : trip.status.toUpperCase(),
                         delayProb: firstLeg?.delayProb ?? '0%',
-                        activeAlerts: firstLeg?.activeAlerts ?? 0,
+                        activeAlerts: totalAlerts,
                         date: _tripDateLabel(trip),
                       ),
                     );
@@ -466,7 +524,11 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                   Row(
                     children: [
                       Icon(Icons.flight_takeoff,
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5), size: 18),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.5),
+                          size: 18),
                       const SizedBox(width: 8),
                       Text(
                         'Upcoming Trips',
@@ -500,7 +562,7 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
               ),
               const SizedBox(height: 14),
 
-              if (isEmpty)
+              if (upcomingTrips.isEmpty)
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 36),
                   decoration: BoxDecoration(
@@ -514,7 +576,10 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                   child: Text(
                     'No upcoming trip for now',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withOpacity(0.4),
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -524,16 +589,111 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                 ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: trips.length,
+                  itemCount: upcomingTrips.length,
                   itemBuilder: (context, index) {
-                    final trip = trips[index];
-                    final firstLeg = trip.timeline.isNotEmpty ? trip.timeline.first : null;
+                    final trip = upcomingTrips[index];
+                    final firstLeg =
+                        trip.timeline.isNotEmpty ? trip.timeline.first : null;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12.0),
                       child: _buildUpcomingCard(trip, firstLeg),
                     );
                   },
                 ),
+
+              const SizedBox(height: 28),
+
+              // ── Dedicated Flight History Section Button ──
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const UpcomingTripsScreen(),
+                    ),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: const Color(0xFFFFC229).withOpacity(0.35),
+                      width: 1.2,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFC229).withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.history_rounded,
+                          color: Color(0xFFFFC229),
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Flight History',
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'View past, landed & cancelled flights (${historyTrips.length})',
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurface
+                                    .withOpacity(0.5),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.5),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              if (historyTrips.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: historyTrips.length,
+                  itemBuilder: (context, index) {
+                    final trip = historyTrips[index];
+                    final firstLeg =
+                        trip.timeline.isNotEmpty ? trip.timeline.first : null;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: _buildUpcomingCard(trip, firstLeg),
+                    );
+                  },
+                ),
+              ],
 
               const SizedBox(height: 28),
 
@@ -566,7 +726,7 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>  BorderReadyScreen(),
+                              builder: (context) => BorderReadyScreen(),
                             ),
                           );
                         },
@@ -590,51 +750,43 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
   }
 
   Widget _buildTripsSkeleton() {
-    return SafeArea(
+    return const SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const SkeletonBox(width: 130, height: 50, radius: 14),
-                const SkeletonBox(width: 42, height: 42, radius: 14),
+                SkeletonBox(width: 130, height: 50, radius: 14),
+                SkeletonBox(width: 42, height: 42, radius: 14),
               ],
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
             Row(
               children: [
-                Expanded(child: const SkeletonBox(height: 96, radius: 18)),
-                const SizedBox(width: 12),
-                Expanded(child: const SkeletonBox(height: 96, radius: 18)),
-                const SizedBox(width: 12),
-                Expanded(child: const SkeletonBox(height: 96, radius: 18)),
+                Expanded(child: SkeletonBox(height: 96, radius: 18)),
+                SizedBox(width: 12),
+                Expanded(child: SkeletonBox(height: 96, radius: 18)),
+                SizedBox(width: 12),
+                Expanded(child: SkeletonBox(height: 96, radius: 18)),
               ],
             ),
-            const SizedBox(height: 28),
-            const SkeletonBox(width: 180, height: 24, radius: 12),
-            const SizedBox(height: 14),
-            const SkeletonBox(height: 132, radius: 20),
-            const SizedBox(height: 28),
-            const SkeletonBox(width: 160, height: 24, radius: 12),
-            const SizedBox(height: 14),
-            const SkeletonBox(height: 112, radius: 18),
-            const SizedBox(height: 12),
-            const SkeletonBox(height: 112, radius: 18),
+            SizedBox(height: 28),
+            SkeletonBox(width: 180, height: 24, radius: 12),
+            SizedBox(height: 14),
+            SkeletonBox(height: 132, radius: 20),
+            SizedBox(height: 28),
+            SkeletonBox(width: 160, height: 24, radius: 12),
+            SizedBox(height: 14),
+            SkeletonBox(height: 112, radius: 18),
+            SizedBox(height: 12),
+            SkeletonBox(height: 112, radius: 18),
           ],
         ),
       ),
     );
-  }
-
-  Color _getRiskColor(String? risk) {
-    if (risk == null) return const Color(0xFF10B981);
-    final l = risk.toLowerCase();
-    if (l == 'high') return const Color(0xFFEF4444);
-    if (l == 'medium') return const Color(0xFFFFC229);
-    return const Color(0xFF10B981);
   }
 
   Widget _buildUpcomingCard(TripModel trip, TripTimelineItem? firstLeg) {
@@ -664,7 +816,10 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                   Text(
                     _tripRouteLabel(trip),
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withOpacity(0.6),
                       fontSize: 12,
                     ),
                   ),
@@ -672,7 +827,10 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                   Text(
                     _tripDateLabel(trip),
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.38),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withOpacity(0.38),
                       fontSize: 11,
                     ),
                   ),
@@ -715,7 +873,10 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                     style: TextStyle(
                       color: trip.trackingEnabled
                           ? const Color(0xFF10B981)
-                          : Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                          : Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.3),
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -724,7 +885,8 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                   GestureDetector(
                     onTap: () => _toggleTracking(trip),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
                         color: trip.trackingEnabled
                             ? const Color(0xFF10B981).withOpacity(0.12)
@@ -807,7 +969,8 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                 label,
                 maxLines: 1,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -861,13 +1024,17 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                     Text(
                       'Sentinel™ Monitoring',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.38),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.38),
                         fontSize: 11,
                       ),
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: riskColor.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(4),
@@ -912,7 +1079,10 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                     Text(
                       fromTime,
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.4),
                         fontSize: 11,
                       ),
                     ),
@@ -920,7 +1090,8 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                 ),
                 Icon(
                   Icons.swap_horiz,
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.24),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.24),
                   size: 20,
                 ),
                 Column(
@@ -958,7 +1129,10 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                     Text(
                       'Delay Probability: ',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.35),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.35),
                         fontSize: 11,
                       ),
                     ),
@@ -977,7 +1151,10 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
                     Text(
                       'Active Alerts: ',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.35),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.35),
                         fontSize: 11,
                       ),
                     ),
@@ -1001,7 +1178,8 @@ class _TripsOverviewScreenState extends State<TripsOverviewScreen> {
               child: Text(
                 date,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.25),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.25),
                   fontSize: 10,
                 ),
               ),

@@ -58,4 +58,20 @@ class ClaimRepositoryImpl {
 
     return ClaimModel.fromJson({'id': docRef.id, 'userId': uid, ...data});
   }
+
+  Future<void> deleteClaim({
+    required String uid,
+    required String claimId,
+  }) async {
+    AppLogger.firestore('DELETE', '${FirestoreConstants.usersCollection}/$uid/${FirestoreConstants.claimsCollection}/$claimId');
+
+    await _db
+        .collection(FirestoreConstants.usersCollection)
+        .doc(uid)
+        .collection(FirestoreConstants.claimsCollection)
+        .doc(claimId)
+        .delete();
+
+    AppLogger.firestoreResponse(FirestoreConstants.claimsCollection, info: 'deleted $claimId');
+  }
 }
